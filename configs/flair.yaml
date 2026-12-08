@@ -1,0 +1,13 @@
+task: flair
+description: T1w -> FLAIR, MICCAI WMH 2017 (54/6 train/val + 110 official test cases). Data from prep/wmh.py.
+root: ""                                  # data root: pass --root or set it in configs/flair.local.yaml
+split_csv: splits/split.csv
+enh_region: mask                          # region of the enhancement-mask fit: the T1-derived head mask
+mae_scale: 1.5                            # logged val MAE in FLAIR P95 units ([-1, 1] <- [0, 3])
+mae_unit: P95
+seed: 42
+workers: 4
+grad_ckpt: false
+stages:
+  l2:  {max_steps: 5000, eval_every: 1000, keep_every: 1000}
+  w4:  {init_from: l2, max_steps: 15000, decay_start: 12000, decay_steps: 3000, eval_every: 1000, keep_every: 1000}

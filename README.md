@@ -1,0 +1,121 @@
+# W4: Region-Weighted Full-Volume 3D Regression for Medical Image Translation
+
+Code for "Region-Weighted Full-Volume 3D Regression for Medical Image Translation Across Contrast, Modality, and
+Sequence" (Shao-Yang Hung, Chia Hsuan Chang, Zolnamar Dorjsembe, Furen Xiao), under review at MIDL 2027.
+
+W4 is a 3D U-Net trained by direct regression. It predicts the whole target volume in one forward pass, and its loss
+gives more weight to the voxels that a linear intensity mapping of the source image cannot explain. We use it for
+T1W → T1CE, MRI → CT and T1W → FLAIR.
+
+<p align="center"><img src="assets/fig1_overview.png" alt="Overview of W4" width="92%"></p>
+
+## Results
+
+| Test set (n) | Metric | Med-DDPM | VolDiT | JiR | W4 |
+|---|---|---|---|---|---|
+| NTUH T1W → T1CE (244 scans) | PSNR (dB) ↑ | 25.08 | 24.00 | 24.01 | **27.18** |
+| SynthRAD2023 brain MRI → CT (18) | MAE (HU) ↓ | 124.0 | 133.1 | 97.0 | **77.2** |
+| SynthRAD2023 pelvis MRI → CT (18) | MAE (HU) ↓ | 135.2 | 243.4 | 106.3 | **73.5** |
+| SynthRAD2025 head and neck MRI → CT (16) | MAE (HU) ↓ | 195.3 | 243.0 | 199.7 | **147.0** |
+| SynthRAD2025 thorax MRI → CT (18) | MAE (HU) ↓ | 184.3 | 187.6 | 165.9 | **126.3** |
+| SynthRAD2025 abdomen MRI → CT (18) | MAE (HU) ↓ | 180.0 | 185.2 | 159.4 | **125.9** |
+| WMH T1W → FLAIR (110) | PSNR (dB) ↑ | 25.53 | 23.17 | 22.93 | **27.08** |
+| WMH lesion segmentation on synthetic FLAIR | Dice ↑ (real FLAIR: 0.793) | 0.357 | 0.029 | 0.002 | **0.513** |
+| Tumour segmentation trained on synthetic T1CE only | Dice ↑ (real T1CE: 0.645) | 0.087 | 0.269 | 0.379 | **0.540** |
+
+Test-set means from the paper, best in bold. The three baselines were retrained on the same splits and scored with the same code.
+W4 shares its 39.8M-parameter network with Med-DDPM and takes 0.59 s per WMH volume (Med-DDPM: 137.8 s).
+
+<p align="center"><img src="assets/fig2_qualitative.png" alt="Median test case per task" width="62%"></p>
+
+Test case with the median W4 error for each task, with absolute error maps.
+
+<p align="center"><img src="assets/results/per_case_boxplots.png" alt="Per-case error" width="100%"></p>
+
+Complete tables and the weighting ablation are in [docs/RESULTS.md](docs/RESULTS.md); all other figures, including the
+worst cases and the results on unseen scanners, are in [docs/GALLERY.md](docs/GALLERY.md). The limitations of the study
+are discussed in the paper.
+
+## Installation
+
+```bash
+pip install -r requirements.txt
+```
+
+Training and inference need a CUDA GPU.
+
+## Data
+
+| `--task` | Translation | Data | L2 → W4 steps |
+|---|---|---|---|
+| `ct` | MRI → CT | SynthRAD2023 Task 1, brain | 20k → 60k |
+| `flair` | T1W → FLAIR | MICCAI WMH 2017 | 5k → 15k |
+| `t1ce` | T1W → T1CE | NTUH (in-house, not public) | 40k → 120k |
+
+```bash
+python prep/synthrad.py /path/to/SynthRAD2023/Task1/brain /path/to/data_ct
+python prep/wmh.py /path/to/WMH /path/to/data_flair
+```
+
+The SynthRAD2023 pelvis and SynthRAD2025 experiments in the paper use the same recipe with 5k → 15k steps; their
+preprocessing and configuration files are not part of this release.
+
+## Training
+
+```bash
+bash run.sh --task ct --root /path/to/data_ct
+```
+
+This computes the weighted region `M` for the training cases, trains the L2 stage, continues with the W4 stage, and
+writes predictions for the validation and test cases. Finished stages are skipped when the script is run again. The
+steps can also be run one at a time:
+
+```bash
+python w4.py mask    --task ct --root DATA
+python w4.py train   --task ct --stage l2 --root DATA
+python w4.py train   --task ct --stage w4 --root DATA
+```
+
+Settings live in `configs/<task>.yaml` and `w4lib/config.py`; any of them can be overridden on the command line
+(`--max_steps 100`).
+
+## Inference
+
+```bash
+python w4.py predict --task ct --root DATA --ckpt runs/w4/latest.pt --name w4
+```
+
+The paper reports `latest.pt` (EMA weights of the final step) for every task. Pretrained weights and the evaluation
+scripts are not included in this release.
+
+## Using your own data
+
+Write a preprocessing script that produces the folder layout in [docs/DETAILS.md](docs/DETAILS.md), copy one of the
+files in `configs/`, and run `bash run.sh --task <name>`. Each case needs a registered source/target pair and a mask of
+the region of interest.
+
+## Code
+
+`w4.py` contains the method and is meant to be read from top to bottom. `w4lib/` holds configuration, data loading and
+checkpointing, `prep/` the preprocessing, and `meddpm/` the U-Net taken from Med-DDPM. Method details, the data layout,
+tests and reproducibility notes are in [docs/DETAILS.md](docs/DETAILS.md).
+
+## Citation
+
+```bibtex
+@unpublished{hung2027w4,
+  title  = {Region-Weighted Full-Volume 3D Regression for Medical Image Translation Across Contrast, Modality, and Sequence},
+  author = {Hung, Shao-Yang and Chang, Chia Hsuan and Dorjsembe, Zolnamar and Xiao, Furen},
+  note   = {Under review at MIDL 2027},
+  year   = {2027}
+}
+```
+
+## License and acknowledgements
+
+Released under GPL-3.0 (see `LICENSE`). The network in `meddpm/` comes from
+[Med-DDPM](https://github.com/mobaidoctor/med-ddpm) (GPL-3.0), which builds on
+[guided-diffusion](https://github.com/openai/guided-diffusion) and
+[denoising-diffusion-pytorch](https://github.com/lucidrains/denoising-diffusion-pytorch) (both MIT); their license texts
+and the list of files we changed are in `meddpm/`. Claude (Anthropic) assisted with the organisation and documentation
+of this repository.

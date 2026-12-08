@@ -1,0 +1,14 @@
+task: t1ce
+description: T1w -> T1CE, in-house brain MRI (not public), 192 x 192 x 176 grid. Data from prep/ntuh_cache.py + prep/ntuh.py.
+root: ""                                  # data root: pass --root or set it in configs/t1ce.local.yaml
+split_csv: splits/split.csv
+sel_csv: splits/sel20.csv                 # checkpoint-selection subset of the validation cases
+enh_region: mask_dilate5                  # region of the enhancement-mask fit: brain mask after 5 binary dilations
+mae_region: head                          # logged val MAE inside src > -0.98
+mae_unit: norm
+seed: null                                # null = PyTorch default generator (as in the reported runs)
+workers: 4
+grad_ckpt: true
+stages:
+  l2:  {max_steps: 40000, eval_every: 2000}
+  w4:  {init_from: l2, max_steps: 120000, decay_start: 100000, decay_steps: 20000, eval_every: 2000}

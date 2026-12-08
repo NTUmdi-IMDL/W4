@@ -1,0 +1,32 @@
+meddpm/ — third-party code and its licenses
+===========================================
+
+Origin
+------
+The files in this folder are copied from Med-DDPM (https://github.com/mobaidoctor/med-ddpm),
+which is licensed under the GNU General Public License v3.0 (see ../LICENSE).
+
+Med-DDPM's network code is itself based on:
+  - OpenAI guided-diffusion (https://github.com/openai/guided-diffusion),
+    MIT License, Copyright (c) 2021 OpenAI            -> LICENSE-guided-diffusion
+  - lucidrains denoising-diffusion-pytorch (https://github.com/lucidrains/denoising-diffusion-pytorch),
+    MIT License, Copyright (c) 2020 Phil Wang         -> LICENSE-denoising-diffusion-pytorch
+
+The MIT copyright and permission notices above must be kept with any copy of this code.
+
+Modifications by the W4 authors (GPL-3.0 section 5(a))
+-----------------------------------------------------
+  diffusion_model/modules.py   TODO(date: YYYY-MM-DD)
+      checkpoint(): the custom reentrant CheckpointFunction is replaced by
+      torch.utils.checkpoint.checkpoint(..., use_reentrant=False), so that the
+      recomputation in backward keeps bf16 autocast. CheckpointFunction is kept but unused.
+  diffusion_model/logger.py    TODO(date: YYYY-MM-DD)
+      replaced: Med-DDPM's logger module is replaced by a two-function stub, so that the network
+      imports without the rest of the Med-DDPM repository.
+  diffusion_model/unet.py      TODO(date: YYYY-MM-DD)
+      header comment reworded; create_model() accepts image_size 240 where upstream has 128.
+      (W4 passes channel_mult explicitly, so this branch is not used.)
+  __init__.py, diffusion_model/__init__.py
+      added: package markers.
+
+diffusion_model/fp16_util.py is an unmodified copy.

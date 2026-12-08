@@ -36,22 +36,25 @@ data set; the comparison with the baselines under [Results](#results) uses the m
 
 PSNR (dB) on the test sets, higher is better.
 
-| Test set (cases) | Med-DDPM | VolDiT | JiR | W4 |
-|---|---|---|---|---|
-| NTUH T1W → T1CE (244) | 25.08 | 24.00 | 24.01 | **27.18** |
-| SynthRAD2023 brain MRI → CT (18) | 25.59 | 23.96 | 26.78 | **27.34** |
-| SynthRAD2023 pelvis MRI → CT (18) | 24.89 | 22.48 | 26.34 | **28.80** |
-| SynthRAD2025 head and neck MRI → CT (16) | 21.80 | 21.53 | 21.97 | **24.38** |
-| SynthRAD2025 thorax MRI → CT (18) | 23.36 | 23.69 | 24.45 | **25.87** |
-| SynthRAD2025 abdomen MRI → CT (18) | 22.86 | 23.27 | 24.14 | **25.51** |
-| WMH T1W → FLAIR (110) | 25.53 | 23.17 | 22.93 | **27.08** |
+<table>
+  <tr><th width="348" align="left">Test set (cases)</th><th width="95" align="center">Med&#8209;DDPM</th><th width="74" align="center">VolDiT</th><th width="74" align="center">JiR</th><th width="73" align="center">W4</th></tr>
+  <tr><td align="left">NTUH T1W → T1CE (244)</td><td align="center">25.08</td><td align="center">24.00</td><td align="center">24.01</td><td align="center"><b>27.18</b></td></tr>
+  <tr><td align="left">SynthRAD2023 brain MRI → CT (18)</td><td align="center">25.59</td><td align="center">23.96</td><td align="center">26.78</td><td align="center"><b>27.34</b></td></tr>
+  <tr><td align="left">SynthRAD2023 pelvis MRI → CT (18)</td><td align="center">24.89</td><td align="center">22.48</td><td align="center">26.34</td><td align="center"><b>28.80</b></td></tr>
+  <tr><td align="left">SynthRAD2025 head and neck MRI → CT (16)</td><td align="center">21.80</td><td align="center">21.53</td><td align="center">21.97</td><td align="center"><b>24.38</b></td></tr>
+  <tr><td align="left">SynthRAD2025 thorax MRI → CT (18)</td><td align="center">23.36</td><td align="center">23.69</td><td align="center">24.45</td><td align="center"><b>25.87</b></td></tr>
+  <tr><td align="left">SynthRAD2025 abdomen MRI → CT (18)</td><td align="center">22.86</td><td align="center">23.27</td><td align="center">24.14</td><td align="center"><b>25.51</b></td></tr>
+  <tr><td align="left">WMH T1W → FLAIR (110)</td><td align="center">25.53</td><td align="center">23.17</td><td align="center">22.93</td><td align="center"><b>27.08</b></td></tr>
+</table>
 
-Segmentation Dice when the synthetic images are used on their own, higher is better.
+Segmentation Dice when the synthetic images are used on their own, higher is better. The last column is the same
+task with real images.
 
-| Downstream task | Med-DDPM | VolDiT | JiR | W4 | Real images |
-|---|---|---|---|---|---|
-| White matter lesions segmented on synthetic FLAIR | 0.357 | 0.029 | 0.002 | **0.513** | 0.793 |
-| Tumour segmentation trained on synthetic T1CE | 0.087 | 0.269 | 0.379 | **0.540** | 0.645 |
+<table>
+  <tr><th width="320" align="left">Downstream task</th><th width="95" align="center">Med&#8209;DDPM</th><th width="62" align="center">VolDiT</th><th width="53" align="center">JiR</th><th width="53" align="center">W4</th><th width="54" align="center">Real</th></tr>
+  <tr><td align="left">Lesion segmentation on synthetic FLAIR</td><td align="center">0.357</td><td align="center">0.029</td><td align="center">0.002</td><td align="center"><b>0.513</b></td><td align="center">0.793</td></tr>
+  <tr><td align="left">Tumour segmentation from synthetic T1CE</td><td align="center">0.087</td><td align="center">0.269</td><td align="center">0.379</td><td align="center"><b>0.540</b></td><td align="center">0.645</td></tr>
+</table>
 
 Numbers are test-set means from the paper. The three baselines were retrained on the same splits and scored with the
 same code. W4 shares its 39.8M-parameter network with Med-DDPM and takes 0.59 s per WMH volume (Med-DDPM: 137.8 s).
@@ -79,11 +82,12 @@ Training and inference need a CUDA GPU.
 
 ## Data
 
-| `--task` | Translation | Data | L2 → W4 steps |
-|---|---|---|---|
-| `ct` | MRI → CT | SynthRAD2023 Task 1, brain | 20k → 60k |
-| `flair` | T1W → FLAIR | MICCAI WMH 2017 | 5k → 15k |
-| `t1ce` | T1W → T1CE | NTUH (in-house, not public) | 40k → 120k |
+<table>
+  <tr><th width="100" align="left"><code>--task</code></th><th width="170" align="center">Translation</th><th width="251" align="center">Data</th><th width="170" align="center">L2 → W4 steps</th></tr>
+  <tr><td align="left"><code>ct</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, brain</td><td align="center">20k → 60k</td></tr>
+  <tr><td align="left"><code>flair</code></td><td align="center">T1W → FLAIR</td><td align="center">MICCAI WMH 2017</td><td align="center">5k → 15k</td></tr>
+  <tr><td align="left"><code>t1ce</code></td><td align="center">T1W → T1CE</td><td align="center">NTUH (in-house, not public)</td><td align="center">40k → 120k</td></tr>
+</table>
 
 ```bash
 python prep/synthrad.py /path/to/SynthRAD2023/Task1/brain /path/to/data_ct

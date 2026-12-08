@@ -182,14 +182,8 @@ the region of interest.
 checkpointing, `prep/` the preprocessing, and `meddpm/` the U-Net taken from Med-DDPM. Settings, the data layout, tests and
 reproducibility notes are in [docs/DETAILS.md](docs/DETAILS.md).
 
-## License and acknowledgements
-
-Released under GPL-3.0 (see `LICENSE`). The network in `meddpm/` comes from
-[Med-DDPM](https://github.com/mobaidoctor/med-ddpm) (GPL-3.0), which builds on
-[guided-diffusion](https://github.com/openai/guided-diffusion) and
-[denoising-diffusion-pytorch](https://github.com/lucidrains/denoising-diffusion-pytorch) (both MIT); their license texts
-and the list of files we changed are in `meddpm/`. Claude (Anthropic) assisted with the organisation and documentation
-of this repository.
+## Acknowledgements
 
 The sample images of SynthRAD2023, SynthRAD2025 and the WMH Segmentation Challenge are shown under the CC BY-NC 4.0
 licence of these data sets (Thummerer et al., *Medical Physics* 2023 and 2025; Kuijf et al., *IEEE TMI* 2019).
+Claude (Anthropic) assisted with the organisation and documentation of this repository.

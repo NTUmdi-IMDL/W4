@@ -41,8 +41,49 @@ data set; the comparison with the baselines under [Results](#results) uses the m
   <tr><td><img src="assets/demo/t1w2t1ce_w4.gif" alt="w4" width="100%"></td><td><img src="assets/demo/t1w2t1ce_error.gif" alt="error" width="100%"></td></tr>
 </table>
 
-Samples for the other MRI → CT regions (pelvis, head and neck, thorax, abdomen) are in
-[docs/GALLERY.md](docs/GALLERY.md#synthetic-samples-other-mri--ct-regions).
+<details>
+<summary>More MRI → CT samples: pelvis, head and neck, thorax and abdomen</summary>
+<br>
+
+**SynthRAD2023 pelvis**
+
+<table>
+  <tr><th align="center">Input MRI</th><th align="center">Real CT</th></tr>
+  <tr><td><img src="assets/demo/mr2ct_pelvis_input.gif" alt="input" width="100%"></td><td><img src="assets/demo/mr2ct_pelvis_real.gif" alt="real" width="100%"></td></tr>
+  <tr><th align="center">W4 (synthetic CT)</th><th align="center">Absolute error</th></tr>
+  <tr><td><img src="assets/demo/mr2ct_pelvis_w4.gif" alt="w4" width="100%"></td><td><img src="assets/demo/mr2ct_pelvis_error.gif" alt="error" width="100%"></td></tr>
+</table>
+
+**SynthRAD2025 head and neck**
+
+<table>
+  <tr><th align="center">Input MRI</th><th align="center">Real CT</th></tr>
+  <tr><td><img src="assets/demo/mr2ct_headneck_input.gif" alt="input" width="100%"></td><td><img src="assets/demo/mr2ct_headneck_real.gif" alt="real" width="100%"></td></tr>
+  <tr><th align="center">W4 (synthetic CT)</th><th align="center">Absolute error</th></tr>
+  <tr><td><img src="assets/demo/mr2ct_headneck_w4.gif" alt="w4" width="100%"></td><td><img src="assets/demo/mr2ct_headneck_error.gif" alt="error" width="100%"></td></tr>
+</table>
+
+**SynthRAD2025 thorax**
+
+<table>
+  <tr><th align="center">Input MRI</th><th align="center">Real CT</th></tr>
+  <tr><td><img src="assets/demo/mr2ct_thorax_input.gif" alt="input" width="100%"></td><td><img src="assets/demo/mr2ct_thorax_real.gif" alt="real" width="100%"></td></tr>
+  <tr><th align="center">W4 (synthetic CT)</th><th align="center">Absolute error</th></tr>
+  <tr><td><img src="assets/demo/mr2ct_thorax_w4.gif" alt="w4" width="100%"></td><td><img src="assets/demo/mr2ct_thorax_error.gif" alt="error" width="100%"></td></tr>
+</table>
+
+**SynthRAD2025 abdomen**
+
+<table>
+  <tr><th align="center">Input MRI</th><th align="center">Real CT</th></tr>
+  <tr><td><img src="assets/demo/mr2ct_abdomen_input.gif" alt="input" width="100%"></td><td><img src="assets/demo/mr2ct_abdomen_real.gif" alt="real" width="100%"></td></tr>
+  <tr><th align="center">W4 (synthetic CT)</th><th align="center">Absolute error</th></tr>
+  <tr><td><img src="assets/demo/mr2ct_abdomen_w4.gif" alt="w4" width="100%"></td><td><img src="assets/demo/mr2ct_abdomen_error.gif" alt="error" width="100%"></td></tr>
+</table>
+
+The error maps are scaled from 0 to 400 HU.
+
+</details>
 
 ## Results
 

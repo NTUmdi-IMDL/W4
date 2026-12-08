@@ -12,7 +12,7 @@ T1W → T1CE, MRI → CT and T1W → FLAIR.
 ## Synthetic samples
 
 Sagittal, coronal and axial views of one test volume per task. These are the test cases with the lowest W4 error in each
-data set; the comparison with the baselines under [Results](#results) uses the median case.
+data set; the comparison with the baselines under [Results](#results) uses the median case of each task.
 
 **MRI → CT** (SynthRAD2023 brain)
 
@@ -34,30 +34,40 @@ data set; the comparison with the baselines under [Results](#results) uses the m
 
 ## Results
 
-| Test set (n) | Metric | Med-DDPM | VolDiT | JiR | W4 |
+PSNR (dB) on the test sets, higher is better.
+
+| Test set (cases) | Med-DDPM | VolDiT | JiR | W4 |
+|---|---|---|---|---|
+| NTUH T1W → T1CE (244) | 25.08 | 24.00 | 24.01 | **27.18** |
+| SynthRAD2023 brain MRI → CT (18) | 25.59 | 23.96 | 26.78 | **27.34** |
+| SynthRAD2023 pelvis MRI → CT (18) | 24.89 | 22.48 | 26.34 | **28.80** |
+| SynthRAD2025 head and neck MRI → CT (16) | 21.80 | 21.53 | 21.97 | **24.38** |
+| SynthRAD2025 thorax MRI → CT (18) | 23.36 | 23.69 | 24.45 | **25.87** |
+| SynthRAD2025 abdomen MRI → CT (18) | 22.86 | 23.27 | 24.14 | **25.51** |
+| WMH T1W → FLAIR (110) | 25.53 | 23.17 | 22.93 | **27.08** |
+
+Segmentation Dice when the synthetic images are used on their own, higher is better.
+
+| Downstream task | Med-DDPM | VolDiT | JiR | W4 | Real images |
 |---|---|---|---|---|---|
-| NTUH T1W → T1CE (244 scans) | PSNR (dB) ↑ | 25.08 | 24.00 | 24.01 | **27.18** |
-| SynthRAD2023 brain MRI → CT (18) | MAE (HU) ↓ | 124.0 | 133.1 | 97.0 | **77.2** |
-| SynthRAD2023 pelvis MRI → CT (18) | MAE (HU) ↓ | 135.2 | 243.4 | 106.3 | **73.5** |
-| SynthRAD2025 head and neck MRI → CT (16) | MAE (HU) ↓ | 195.3 | 243.0 | 199.7 | **147.0** |
-| SynthRAD2025 thorax MRI → CT (18) | MAE (HU) ↓ | 184.3 | 187.6 | 165.9 | **126.3** |
-| SynthRAD2025 abdomen MRI → CT (18) | MAE (HU) ↓ | 180.0 | 185.2 | 159.4 | **125.9** |
-| WMH T1W → FLAIR (110) | PSNR (dB) ↑ | 25.53 | 23.17 | 22.93 | **27.08** |
-| WMH lesion segmentation on synthetic FLAIR | Dice ↑ (real FLAIR: 0.793) | 0.357 | 0.029 | 0.002 | **0.513** |
-| Tumour segmentation trained on synthetic T1CE only | Dice ↑ (real T1CE: 0.645) | 0.087 | 0.269 | 0.379 | **0.540** |
+| White matter lesions segmented on synthetic FLAIR | 0.357 | 0.029 | 0.002 | **0.513** | 0.793 |
+| Tumour segmentation trained on synthetic T1CE | 0.087 | 0.269 | 0.379 | **0.540** | 0.645 |
 
-Test-set means from the paper, best in bold. The three baselines were retrained on the same splits and scored with the same code.
-W4 shares its 39.8M-parameter network with Med-DDPM and takes 0.59 s per WMH volume (Med-DDPM: 137.8 s).
+Numbers are test-set means from the paper. The three baselines were retrained on the same splits and scored with the
+same code. W4 shares its 39.8M-parameter network with Med-DDPM and takes 0.59 s per WMH volume (Med-DDPM: 137.8 s).
 
+<details>
+<summary>Comparison with the baselines on the median test case of each task</summary>
+<br>
 <p align="center"><img src="assets/fig2_qualitative.png" alt="Median test case per task" width="62%"></p>
 
-Test case with the median W4 error for each task, with absolute error maps.
+Columns: input, Med-DDPM, VolDiT, JiR, W4, real image. Each image row is followed by its absolute error map.
 
-<p align="center"><img src="assets/results/per_case_boxplots.png" alt="Per-case error" width="100%"></p>
+</details>
 
-Complete tables and the weighting ablation are in [docs/RESULTS.md](docs/RESULTS.md); all other figures, including the
-worst cases and the results on unseen scanners, are in [docs/GALLERY.md](docs/GALLERY.md). The limitations of the study
-are discussed in the paper.
+MAE, SSIM, the weighting ablation and the computational cost are in [docs/RESULTS.md](docs/RESULTS.md). Per-case
+results, three-view comparisons for every task, the worst cases and the results on unseen scanners are in
+[docs/GALLERY.md](docs/GALLERY.md). The limitations of the study are discussed in the paper.
 
 ## Installation
 
@@ -79,9 +89,6 @@ Training and inference need a CUDA GPU.
 python prep/synthrad.py /path/to/SynthRAD2023/Task1/brain /path/to/data_ct
 python prep/wmh.py /path/to/WMH /path/to/data_flair
 ```
-
-The SynthRAD2023 pelvis and SynthRAD2025 experiments in the paper use the same recipe with 5k → 15k steps; their
-preprocessing and configuration files are not part of this release.
 
 ## Training
 
@@ -108,8 +115,16 @@ Settings live in `configs/<task>.yaml` and `w4lib/config.py`; any of them can be
 python w4.py predict --task ct --root DATA --ckpt runs/w4/latest.pt --name w4
 ```
 
-The paper reports `latest.pt` (EMA weights of the final step) for every task. Pretrained weights and the evaluation
-scripts are not included in this release.
+The paper reports `latest.pt` (EMA weights of the final step) for every task.
+
+## Not included
+
+- Evaluation scripts for the metrics in the paper.
+- Pretrained weights.
+- Preprocessing and configuration files for SynthRAD2023 pelvis and SynthRAD2025. These experiments use the same recipe
+  with 5k → 15k steps.
+- The baselines (Med-DDPM, VolDiT, JiR).
+- The NTUH data, which are in-house and not public.
 
 ## Using your own data
 

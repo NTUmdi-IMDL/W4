@@ -182,10 +182,6 @@ the region of interest.
 checkpointing, `prep/` the preprocessing, and `meddpm/` the U-Net taken from Med-DDPM. Settings, the data layout, tests and
 reproducibility notes are in [docs/DETAILS.md](docs/DETAILS.md).
 
-## Citation
-
-The paper is under review. Citation details will be added here once it is published.
-
 ## License and acknowledgements
 
 Released under GPL-3.0 (see `LICENSE`). The network in `meddpm/` comes from

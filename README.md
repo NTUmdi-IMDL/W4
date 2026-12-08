@@ -121,10 +121,6 @@ Columns: input, Med-DDPM, VolDiT, JiR, W4, real image. Each image row is followe
 
 </details>
 
-MAE, SSIM, the weighting ablation and the computational cost are in [docs/RESULTS.md](docs/RESULTS.md). Per-case
-results, the downstream tasks, the worst cases and the results on unseen scanners are in
-[docs/GALLERY.md](docs/GALLERY.md). The limitations of the study are discussed in the paper.
-
 ## Installation
 
 ```bash

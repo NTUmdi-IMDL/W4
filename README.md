@@ -9,14 +9,28 @@ T1W → T1CE, MRI → CT and T1W → FLAIR.
 
 <p align="center"><img src="assets/fig1_overview.png" alt="Overview of W4" width="92%"></p>
 
-<p align="center">
-  <img src="assets/demo/mr2ct_synthrad2023_brain.gif" alt="MRI to CT, slice by slice" width="60%"><br>
-  <img src="assets/demo/t1w2t1ce_ntuh_brain.gif" alt="T1W to T1CE, slice by slice" width="60%">
-</p>
+## Synthetic samples
 
-Axial slices of two test volumes: MRI → CT (SynthRAD2023 brain) and T1W → T1CE (NTUH, shown inside the brain mask).
-These are the test cases with the lowest W4 error in each data set; the comparison with the baselines below uses the
-median case.
+Sagittal, coronal and axial views of one test volume per task. These are the test cases with the lowest W4 error in each
+data set; the comparison with the baselines under [Results](#results) uses the median case.
+
+**MRI → CT** (SynthRAD2023 brain)
+
+<table>
+  <tr><th align="center">Input MRI</th><th align="center">Real CT</th></tr>
+  <tr><td><img src="assets/demo/mr2ct_input.gif" alt="input" width="100%"></td><td><img src="assets/demo/mr2ct_real.gif" alt="real" width="100%"></td></tr>
+  <tr><th align="center">W4 (synthetic CT)</th><th align="center">Absolute error (0–400 HU)</th></tr>
+  <tr><td><img src="assets/demo/mr2ct_w4.gif" alt="w4" width="100%"></td><td><img src="assets/demo/mr2ct_error.gif" alt="error" width="100%"></td></tr>
+</table>
+
+**T1W → T1CE** (NTUH, shown inside the brain mask)
+
+<table>
+  <tr><th align="center">Input T1W</th><th align="center">Real T1CE</th></tr>
+  <tr><td><img src="assets/demo/t1w2t1ce_input.gif" alt="input" width="100%"></td><td><img src="assets/demo/t1w2t1ce_real.gif" alt="real" width="100%"></td></tr>
+  <tr><th align="center">W4 (synthetic T1CE)</th><th align="center">Absolute error</th></tr>
+  <tr><td><img src="assets/demo/t1w2t1ce_w4.gif" alt="w4" width="100%"></td><td><img src="assets/demo/t1w2t1ce_error.gif" alt="error" width="100%"></td></tr>
+</table>
 
 ## Results
 

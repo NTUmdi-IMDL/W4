@@ -9,8 +9,10 @@ T1W → T1CE, MRI → CT and T1W → FLAIR.
 
 <p align="center"><img src="assets/fig1_overview.png" alt="Overview of W4" width="92%"></p>
 
-<p align="center"><img src="assets/demo/mr2ct_synthrad2023_brain.gif" alt="MRI to CT, slice by slice" width="80%"></p>
-<p align="center"><img src="assets/demo/t1w2t1ce_ntuh_brain.gif" alt="T1W to T1CE, slice by slice" width="92%"></p>
+<p align="center">
+  <img src="assets/demo/mr2ct_synthrad2023_brain.gif" alt="MRI to CT, slice by slice" width="60%"><br>
+  <img src="assets/demo/t1w2t1ce_ntuh_brain.gif" alt="T1W to T1CE, slice by slice" width="60%">
+</p>
 
 Axial slices of two test volumes: MRI → CT (SynthRAD2023 brain) and T1W → T1CE (NTUH, shown inside the brain mask).
 These are the test cases with the lowest W4 error in each data set; the comparison with the baselines below uses the

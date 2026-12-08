@@ -174,16 +174,6 @@ python w4.py predict --task ct --root DATA --ckpt runs/w4/latest.pt --name w4
 
 The paper reports `latest.pt` (EMA weights of the final step) for every task.
 
-## Not included
-
-- Evaluation scripts for the metrics in the paper.
-- Pretrained weights.
-- Preprocessing and configuration files for SynthRAD2023 pelvis and SynthRAD2025. These experiments use the same recipe
-  with 5k → 15k steps.
-- The ablation variants B, C and D.
-- The baselines (Med-DDPM, VolDiT, JiR).
-- The NTUH data and their preprocessing; the data are in-house and not public.
-
 ## Using your own data
 
 Write a preprocessing script that produces the folder layout in [docs/DETAILS.md](docs/DETAILS.md), copy one of the

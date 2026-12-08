@@ -176,12 +176,6 @@ Write a preprocessing script that produces the folder layout in [docs/DETAILS.md
 files in `configs/`, and run `bash run.sh --task <name>`. Each case needs a registered source/target pair and a mask of
 the region of interest.
 
-## Code
-
-`w4.py` contains the method and is meant to be read from top to bottom. `w4lib/` holds configuration, data loading and
-checkpointing, `prep/` the preprocessing, and `meddpm/` the U-Net taken from Med-DDPM. Settings, the data layout, tests and
-reproducibility notes are in [docs/DETAILS.md](docs/DETAILS.md).
-
 ## Acknowledgements
 
 The sample images of SynthRAD2023, SynthRAD2025 and the WMH Segmentation Challenge are shown under the CC BY-NC 4.0

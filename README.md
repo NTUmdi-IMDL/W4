@@ -37,7 +37,7 @@ data set; the comparison with the baselines under [Results](#results) uses the m
 PSNR (dB) on the test sets, higher is better.
 
 <table>
-  <tr><th width="348" align="left">Test set (cases)</th><th width="95" align="center">Med&#8209;DDPM</th><th width="74" align="center">VolDiT</th><th width="74" align="center">JiR</th><th width="73" align="center">W4</th></tr>
+  <tr><th width="356" align="left">Test set (cases)</th><th width="120" align="center">Med&#8209;DDPM</th><th width="120" align="center">VolDiT</th><th width="120" align="center">JiR</th><th width="120" align="center">W4</th></tr>
   <tr><td align="left">NTUH T1W → T1CE (244)</td><td align="center">25.08</td><td align="center">24.00</td><td align="center">24.01</td><td align="center"><b>27.18</b></td></tr>
   <tr><td align="left">SynthRAD2023 brain MRI → CT (18)</td><td align="center">25.59</td><td align="center">23.96</td><td align="center">26.78</td><td align="center"><b>27.34</b></td></tr>
   <tr><td align="left">SynthRAD2023 pelvis MRI → CT (18)</td><td align="center">24.89</td><td align="center">22.48</td><td align="center">26.34</td><td align="center"><b>28.80</b></td></tr>
@@ -51,7 +51,7 @@ Segmentation Dice when the synthetic images are used on their own, higher is bet
 task with real images.
 
 <table>
-  <tr><th width="320" align="left">Downstream task</th><th width="95" align="center">Med&#8209;DDPM</th><th width="62" align="center">VolDiT</th><th width="53" align="center">JiR</th><th width="53" align="center">W4</th><th width="54" align="center">Real</th></tr>
+  <tr><th width="336" align="left">Downstream task</th><th width="100" align="center">Med&#8209;DDPM</th><th width="100" align="center">VolDiT</th><th width="100" align="center">JiR</th><th width="100" align="center">W4</th><th width="100" align="center">Real</th></tr>
   <tr><td align="left">Lesion segmentation on synthetic FLAIR</td><td align="center">0.357</td><td align="center">0.029</td><td align="center">0.002</td><td align="center"><b>0.513</b></td><td align="center">0.793</td></tr>
   <tr><td align="left">Tumour segmentation from synthetic T1CE</td><td align="center">0.087</td><td align="center">0.269</td><td align="center">0.379</td><td align="center"><b>0.540</b></td><td align="center">0.645</td></tr>
 </table>
@@ -83,7 +83,7 @@ Training and inference need a CUDA GPU.
 ## Data
 
 <table>
-  <tr><th width="100" align="left"><code>--task</code></th><th width="170" align="center">Translation</th><th width="251" align="center">Data</th><th width="170" align="center">L2 → W4 steps</th></tr>
+  <tr><th width="120" align="left"><code>--task</code></th><th width="200" align="center">Translation</th><th width="316" align="center">Data</th><th width="200" align="center">L2 → W4 steps</th></tr>
   <tr><td align="left"><code>ct</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, brain</td><td align="center">20k → 60k</td></tr>
   <tr><td align="left"><code>flair</code></td><td align="center">T1W → FLAIR</td><td align="center">MICCAI WMH 2017</td><td align="center">5k → 15k</td></tr>
   <tr><td align="left"><code>t1ce</code></td><td align="center">T1W → T1CE</td><td align="center">NTUH (in-house, not public)</td><td align="center">40k → 120k</td></tr>

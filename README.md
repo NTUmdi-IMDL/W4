@@ -51,7 +51,7 @@ Segmentation Dice when the synthetic images are used on their own, higher is bet
 task with real images.
 
 <table>
-  <tr><th width="336" align="left">Downstream task</th><th width="100" align="center">Med&#8209;DDPM</th><th width="100" align="center">VolDiT</th><th width="100" align="center">JiR</th><th width="100" align="center">W4</th><th width="100" align="center">Real</th></tr>
+  <tr><th width="376" align="left">Downstream task</th><th width="113" align="center">Med&#8209;DDPM</th><th width="87" align="center">VolDiT</th><th width="87" align="center">JiR</th><th width="87" align="center">W4</th><th width="86" align="center">Real</th></tr>
   <tr><td align="left">Lesion segmentation on synthetic FLAIR</td><td align="center">0.357</td><td align="center">0.029</td><td align="center">0.002</td><td align="center"><b>0.513</b></td><td align="center">0.793</td></tr>
   <tr><td align="left">Tumour segmentation from synthetic T1CE</td><td align="center">0.087</td><td align="center">0.269</td><td align="center">0.379</td><td align="center"><b>0.540</b></td><td align="center">0.645</td></tr>
 </table>

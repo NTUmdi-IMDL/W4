@@ -162,20 +162,6 @@ python w4.py train   --task ct --stage w4 --root DATA
 Settings live in `configs/<task>.yaml` and `w4lib/config.py`; any of them can be overridden on the command line
 (`--max_steps 100`).
 
-## Inference
-
-```bash
-python w4.py predict --task ct --root DATA --ckpt runs/w4/latest.pt --name w4
-```
-
-The paper reports `latest.pt` (EMA weights of the final step) for every task.
-
-## Using your own data
-
-Write a preprocessing script that produces the folder layout in [docs/DETAILS.md](docs/DETAILS.md), copy one of the
-files in `configs/`, and run `bash run.sh --task <name>`. Each case needs a registered source/target pair and a mask of
-the region of interest.
-
 ## Acknowledgements
 
 The sample images of SynthRAD2023, SynthRAD2025 and the WMH Segmentation Challenge are shown under the CC BY-NC 4.0

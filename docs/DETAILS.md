@@ -20,7 +20,7 @@ is never used at inference. In the code the slope and the residual are called `k
 Because `M` depends on the target, the weighted loss does not estimate the conditional mean. Its voxel-wise optimum is
 `E[y|x] + λ·Cov(m, y | x) / (1 + λ·P(m = 1 | x))`, which is never below the conditional mean: weighting pushes uncertain
 voxels towards the brighter outcome. It therefore lowers the error in the weighted region and slightly raises the
-unweighted global error, which is what the ablation below shows.
+unweighted global error, which is what the weighting ablation in [RESULTS.md](RESULTS.md) shows.
 
 ### Shared settings (`w4lib/config.py`)
 - **Network:** Med-DDPM 3D U-Net with 5 levels (64, 64, 128, 192, 256 channels), one residual block per encoder
@@ -43,9 +43,9 @@ unweighted global error, which is what the ablation below shows.
   `M`, training and inference, with the configurations of three of the seven test sets (`ct` = SynthRAD2023 brain,
   `flair` = WMH, `t1ce` = NTUH).
 - **Not included:** the evaluation scripts that compute the metrics in the paper's tables; the preprocessing and
-  configurations of SynthRAD2023 pelvis and SynthRAD2025 (their schedule is listed under *Tasks in the paper*); the
+  configurations of SynthRAD2023 pelvis and SynthRAD2025 (their schedule is given under *Not included* in the README); the
   ablation variants B, C and D; the baselines (Med-DDPM, VolDiT, JiR); and the preprocessing of the
-  in-house T1CE data (registration, intensity normalisation, skull stripping). `prep/ntuh_cache.py` starts from images
+  in-house T1CE data (registration, brain-mask extraction, intensity normalisation; the images are not skull-stripped). `prep/ntuh_cache.py` starts from images
   that are already registered and normalised. The MAE written to `curve.csv` during training is a monitoring value. It
   is not the metric reported in the paper.
 - **Expect close results, not identical ones.** The forward pass runs in bf16 autocast and cuDNN kernels are not
@@ -57,7 +57,8 @@ unweighted global error, which is what the ablation below shows.
 ## Data layout (`w4lib/data.py`)
 ```
 <root>/splits/split.csv                columns: case, split (train / val / test)
-<root>/prep/<split>/{src,tgt,mask}/    <case>.npy, (x, y, z); images float16 (or float32) in [-1, 1] with background -1; mask uint8
+<root>/prep/<split>/{src,tgt,mask}/    <case>.npy, (x, y, z); images float16 (or float32) in [-1, 1]; mask uint8.
+                                       SynthRAD and WMH volumes are -1 outside the mask; NTUH volumes are not masked
 <root>/unified/aux/train/enh/          mask M                      (written by w4.py mask)  
 <root>/unified/aux/<split>/w4/         predictions                 (written by w4.py predict)
 <root>/unified/runs/{l2,w4}/           checkpoints, curve.csv, run.json

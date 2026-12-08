@@ -63,7 +63,7 @@ manual annotation) for WMH. Weighting lowers the error in the targeted region (N
 over three seeds) at a small cost in global PSNR (−0.09 dB and −0.26 dB). In this ablation, weighting the brightest 2 % of
 the target (B) gave a similar lesion MAE, and dropping the two-stage schedule (D) did not differ significantly
 (p = 0.079); C and D used a single seed. The WMH rows are a rerun of all variants on one GPU, so the W4 row differs
-slightly from the WMH row of the image-similarity table in the README (MAE 0.095), which comes from a separate training run.
+slightly from the WMH row of the image-similarity table above (MAE 0.095), which comes from a separate training run.
 
 ![Weighted region M per task](../assets/fig3_weighted_regions.png)
 

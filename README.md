@@ -9,6 +9,13 @@ T1W → T1CE, MRI → CT and T1W → FLAIR.
 
 <p align="center"><img src="assets/fig1_overview.png" alt="Overview of W4" width="92%"></p>
 
+<p align="center"><img src="assets/demo/mr2ct_synthrad2023_brain.gif" alt="MRI to CT, slice by slice" width="80%"></p>
+<p align="center"><img src="assets/demo/t1w2t1ce_ntuh_brain.gif" alt="T1W to T1CE, slice by slice" width="92%"></p>
+
+Axial slices of two test volumes: MRI → CT (SynthRAD2023 brain) and T1W → T1CE (NTUH, shown inside the brain mask).
+These are the test cases with the lowest W4 error in each data set; the comparison with the baselines below uses the
+median case.
+
 ## Results
 
 | Test set (n) | Metric | Med-DDPM | VolDiT | JiR | W4 |
@@ -102,14 +109,7 @@ tests and reproducibility notes are in [docs/DETAILS.md](docs/DETAILS.md).
 
 ## Citation
 
-```bibtex
-@unpublished{hung2027w4,
-  title  = {Region-Weighted Full-Volume 3D Regression for Medical Image Translation Across Contrast, Modality, and Sequence},
-  author = {Hung, Shao-Yang and Chang, Chia Hsuan and Dorjsembe, Zolnamar and Xiao, Furen},
-  note   = {Under review at MIDL 2027},
-  year   = {2027}
-}
-```
+The paper is under review. Citation details will be added here once it is published.
 
 ## License and acknowledgements
 

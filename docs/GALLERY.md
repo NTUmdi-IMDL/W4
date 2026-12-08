@@ -1,9 +1,6 @@
 # Results gallery
 
-All figures come from the paper and its supplementary analyses. In the qualitative figures the columns are input,
-Med-DDPM, VolDiT, JiR, **W4** and the real image; each image row is followed by its absolute error map, and the number in
-each panel is the whole-volume MAE of that case (W4 in green). Every qualitative figure shows the test case with the
-**median W4 error** for its task, a rule fixed before the figures were inspected.
+Figures from the paper and its supplementary analyses that the README does not show.
 
 ### Per-case error
 Each point is one test case. Outside WMH, W4 has a lower error than every baseline in at least 94 % of the test cases.
@@ -32,25 +29,10 @@ GE 1.5T scanner but not on the Philips scanner, where its Dice is 0.178 against 
 
 <p align="center"><img src="../assets/results/wmh_dice_per_centre.png" alt="Lesion Dice per centre" width="80%"></p>
 
-### Full qualitative comparisons
-#### MRI → CT: SynthRAD2023 brain and pelvis, SynthRAD2025 head and neck, thorax and abdomen (axial, coronal, sagittal)
+### Worst case per task
 
-<p align="center"><img src="../assets/results/qual_sr23_brain.jpg" alt="SynthRAD2023 brain" width="85%"></p>
-<p align="center"><img src="../assets/results/qual_sr23_pelvis.jpg" alt="SynthRAD2023 pelvis" width="85%"></p>
-<p align="center"><img src="../assets/results/qual_sr25_head_neck.jpg" alt="SynthRAD2025 head and neck" width="85%"></p>
-<p align="center"><img src="../assets/results/qual_sr25_thorax.jpg" alt="SynthRAD2025 thorax" width="85%"></p>
-<p align="center"><img src="../assets/results/qual_sr25_abdomen.jpg" alt="SynthRAD2025 abdomen" width="85%"></p>
-
-
-#### T1W → FLAIR (WMH) and T1W → T1CE (NTUH), with zooms
-
-<p align="center"><img src="../assets/results/qual_wmh_flair.jpg" alt="WMH T1W to FLAIR" width="85%"></p>
-<p align="center"><img src="../assets/results/qual_ntuh_t1ce.jpg" alt="NTUH T1W to T1CE" width="85%"></p>
-
-
-#### Worst case per task
-
-The test case with the largest W4 error in each task. In six of the seven, W4 still has the lowest error of the four
+The test case with the largest W4 error in each task. Columns: input, Med-DDPM, VolDiT, JiR, W4, real image; each image
+row is followed by its absolute error map. In six of the seven, W4 still has the lowest error of the four
 methods; the exception is one WMH case in which W4 overestimates the signal of the white matter.
 
 <p align="center"><img src="../assets/results/worst_cases.jpg" alt="Worst case per task" width="85%"></p>

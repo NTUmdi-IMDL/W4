@@ -122,7 +122,7 @@ Columns: input, Med-DDPM, VolDiT, JiR, W4, real image. Each image row is followe
 </details>
 
 MAE, SSIM, the weighting ablation and the computational cost are in [docs/RESULTS.md](docs/RESULTS.md). Per-case
-results, three-view comparisons for every task, the worst cases and the results on unseen scanners are in
+results, the downstream tasks, the worst cases and the results on unseen scanners are in
 [docs/GALLERY.md](docs/GALLERY.md). The limitations of the study are discussed in the paper.
 
 ## Installation
@@ -180,8 +180,9 @@ The paper reports `latest.pt` (EMA weights of the final step) for every task.
 - Pretrained weights.
 - Preprocessing and configuration files for SynthRAD2023 pelvis and SynthRAD2025. These experiments use the same recipe
   with 5k → 15k steps.
+- The ablation variants B, C and D.
 - The baselines (Med-DDPM, VolDiT, JiR).
-- The NTUH data, which are in-house and not public.
+- The NTUH data and their preprocessing; the data are in-house and not public.
 
 ## Using your own data
 
@@ -192,8 +193,8 @@ the region of interest.
 ## Code
 
 `w4.py` contains the method and is meant to be read from top to bottom. `w4lib/` holds configuration, data loading and
-checkpointing, `prep/` the preprocessing, and `meddpm/` the U-Net taken from Med-DDPM. Method details, the data layout,
-tests and reproducibility notes are in [docs/DETAILS.md](docs/DETAILS.md).
+checkpointing, `prep/` the preprocessing, and `meddpm/` the U-Net taken from Med-DDPM. Settings, the data layout, tests and
+reproducibility notes are in [docs/DETAILS.md](docs/DETAILS.md).
 
 ## Citation
 

@@ -2,27 +2,11 @@
 
 ## Method
 
-For each training pair (source `x`, target `y`, region of interest `R`):
+The method is described in the paper and, step by step, in the module docstring and comments of `w4.py`. In the code the
+slope and the residual of the linear fit are called `k` and `r` (`enh_mask`), and the weighted region `M` is the
+"enhancement mask".
 
-1. **Linear fit** inside `R`: `(a, b) = argmin Σ_{v∈R} (y_v − a·x_v − b)²`, i.e. `a = Cov_R(x, y) / Var_R(x)`.
-2. **Residual**: `e_v = y_v − (a·x_v + b)`. A positive residual means the target is brighter than the linear prediction.
-3. **Weighted region**: `M = { v ∈ R : e_v ≥ P98(e | R) and e_v > 0 }`, at most 2 % of `R`.
-4. **Loss**: `w_v = 1 + λ·1[v ∈ M]` with `λ = 4`, and
-
-```
-L_W = Σ_v w_v (ŷ_v − y_v)² / Σ_v w_v          (sums over the whole padded volume)
-```
-
-Training uses L2 (`λ = 0`) for the first third of the steps and `L_W` for the rest; the second stage continues from the
-complete state of the first (weights, EMA, optimiser, step counter). `M` is computed offline for training cases only and
-is never used at inference. In the code the slope and the residual are called `k` and `r` (`enh_mask` in `w4.py`).
-
-Because `M` depends on the target, the weighted loss does not estimate the conditional mean. Its voxel-wise optimum is
-`E[y|x] + λ·Cov(m, y | x) / (1 + λ·P(m = 1 | x))`, which is never below the conditional mean: weighting pushes uncertain
-voxels towards the brighter outcome. It therefore lowers the error in the weighted region and slightly raises the
-unweighted global error, which is what the weighting ablation in [RESULTS.md](RESULTS.md) shows.
-
-### Shared settings (`w4lib/config.py`)
+## Settings (`w4lib/config.py`)
 - **Network:** Med-DDPM 3D U-Net with 5 levels (64, 64, 128, 192, 256 channels), one residual block per encoder
   level and two per decoder level, and self-attention only in the bottleneck. 39.8M parameters.
 - **Training:** whole volumes padded to a multiple of 16, batch size 1. Adam at lr 1e-4 with a 1k-step warm-up and
@@ -31,23 +15,12 @@ unweighted global error, which is what the weighting ablation in [RESULTS.md](RE
   validation MSE. Predictions use `latest.pt` by default, and so do the results in the paper: the final checkpoint after
   a fixed number of steps, not one chosen on the validation set. `best.pt` is kept for reference only.
 
-### What differs per task (`configs/*.yaml`)
-| | ct | flair | t1ce |
-|---|---|---|---|
-| region `R` for `M` | body mask | head mask | brain mask after 5 binary dilations (6-connected) |
-| L2 → W4 steps | 20k → 60k | 5k → 15k | 40k → 120k |
-| W4 cosine decay | 50k–60k | 12k–15k | 100k–120k |
+Everything that differs between the tasks (region `R`, number of steps, cosine decay) is in `configs/<task>.yaml`.
 
-## Scope
-- **Included:** preprocessing of SynthRAD2023 brain and WMH (`prep/synthrad.py`, `prep/wmh.py`), the weighted region
-  `M`, training and inference, with the configurations of three of the seven test sets (`ct` = SynthRAD2023 brain,
-  `flair` = WMH, `t1ce` = NTUH).
-- **Not included:** the evaluation scripts that compute the metrics in the paper's tables; the preprocessing and
-  configurations of SynthRAD2023 pelvis and SynthRAD2025 (their schedule is given under *Not included* in the README); the
-  ablation variants B, C and D; the baselines (Med-DDPM, VolDiT, JiR); and the preprocessing of the
-  in-house T1CE data (registration, brain-mask extraction, intensity normalisation; the images are not skull-stripped). `prep/ntuh_cache.py` starts from images
-  that are already registered and normalised. The MAE written to `curve.csv` during training is a monitoring value. It
-  is not the metric reported in the paper.
+## Reproducibility notes
+- The MAE written to `curve.csv` during training is a monitoring value. It is not the metric reported in the paper.
+- `prep/ntuh_cache.py` starts from NTUH images that are already registered and normalised (registration, brain-mask
+  extraction, intensity normalisation; the images are not skull-stripped).
 - **Expect close results, not identical ones.** The forward pass runs in bf16 autocast and cuDNN kernels are not
   deterministic, so even with a fixed seed (`ct` and `flair`: `seed: 42`) a rerun is not bit-identical; the `t1ce` runs
   used no fixed seed (`seed: null`). A rerun therefore matches the reported numbers only within a small tolerance.

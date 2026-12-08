@@ -1,44 +1,39 @@
-# Full results
+# Further results
 
-All numbers are copied from the paper (test sets, mean over cases). **Bold** marks the best of the four methods.
+Results that are not in the README. All numbers are copied from the paper (test sets, mean over cases); **bold** marks
+the best of the four methods.
 
-## Image similarity
+## MAE and SSIM
 | Test set (n) | Metric | Med-DDPM | VolDiT | JiR | W4 |
 |---|---|---|---|---|---|
 | NTUH T1W→T1CE (244 scans) | z-MAE ↓ | 0.344 | 0.365 | 0.390 | **0.263** |
-| | PSNR (dB) ↑ | 25.08 | 24.00 | 24.01 | **27.18** |
 | | MS-SSIM ↑ | 0.9241 | 0.9169 | 0.9019 | **0.9543** |
 | | Enhancement-region MAE ↓ | 2.280 | 2.328 | 2.155 | **1.232** |
 | SynthRAD2023 brain MRI→CT (18) | MAE (HU) ↓ | 124.0 | 133.1 | 97.0 | **77.2** |
-| | PSNR (dB) ↑ | 25.59 | 23.96 | 26.78 | **27.34** |
 | | SSIM ↑ | 0.774 | 0.734 | 0.830 | **0.861** |
 | SynthRAD2023 pelvis MRI→CT (18) | MAE (HU) ↓ | 135.2 | 243.4 | 106.3 | **73.5** |
-| | PSNR (dB) ↑ | 24.89 | 22.48 | 26.34 | **28.80** |
 | | SSIM ↑ | 0.745 | 0.697 | 0.769 | **0.840** |
 | SynthRAD2025 head and neck MRI→CT (16) | MAE (HU) ↓ | 195.3 | 243.0 | 199.7 | **147.0** |
-| | PSNR (dB) ↑ | 21.80 | 21.53 | 21.97 | **24.38** |
 | | SSIM ↑ | 0.599 | 0.586 | 0.589 | **0.715** |
 | SynthRAD2025 thorax MRI→CT (18) | MAE (HU) ↓ | 184.3 | 187.6 | 165.9 | **126.3** |
-| | PSNR (dB) ↑ | 23.36 | 23.69 | 24.45 | **25.87** |
 | | SSIM ↑ | 0.644 | 0.643 | 0.650 | **0.728** |
 | SynthRAD2025 abdomen MRI→CT (18) | MAE (HU) ↓ | 180.0 | 185.2 | 159.4 | **125.9** |
-| | PSNR (dB) ↑ | 22.86 | 23.27 | 24.14 | **25.51** |
 | | SSIM ↑ | 0.661 | 0.660 | 0.666 | **0.734** |
 | WMH T1W→FLAIR (110) | MAE ↓ | 0.115 | 0.149 | 0.159 | **0.095** |
-| | PSNR (dB) ↑ | 25.53 | 23.17 | 22.93 | **27.08** |
 | | SSIM ↑ | 0.705 | 0.529 | 0.569 | **0.765** |
 
 Every comparison with W4 gave p < 0.003 (paired two-sided Wilcoxon signed-rank test, no correction for multiple
 comparisons). The 244 NTUH scans come from 223 patients.
 
 ## Downstream segmentation
+The Dice of WMH lesion segmentation and of tumour segmentation trained on synthetic images only (protocol B) is in the
+README.
+
 | Task | Metric | Med-DDPM | VolDiT | JiR | W4 | Real |
 |---|---|---|---|---|---|---|
 | SynthRAD2023 brain tissue consistency | mean Dice ↑ | 0.812 | 0.668 | 0.771 | **0.835** | – |
 | SynthRAD2023 pelvic organ consistency | mean Dice ↑ | 0.785 | 0.395 | 0.539 | **0.790** | – |
-| WMH lesion segmentation (110) | Dice ↑ | 0.357 | 0.029 | 0.002 | **0.513** | 0.793 |
-| | lesion F1 ↑ | 0.228 | 0.070 | 0.010 | **0.359** | 0.777 |
-| Tumour segmentation, synthetic only (protocol B, 120) | Dice ↑ | 0.087 | 0.269 | 0.379 | **0.540** | 0.645 |
+| WMH lesion segmentation (110) | lesion F1 ↑ | 0.228 | 0.070 | 0.010 | **0.359** | 0.777 |
 | Tumour segmentation, synthetic only (protocol A, 120×3) | Dice ↑ | 0.223 | 0.420 | 0.396 | **0.605** | 0.645 |
 | Tumour segmentation, half real + half synthetic (B) | Dice ↑ | **0.637** | 0.618 | 0.622 | 0.620 | 0.645 |
 | Tumour segmentation, all real + all synthetic (B) | Dice ↑ | **0.642** | 0.631 | 0.596 | 0.597 | 0.645 |
@@ -63,7 +58,7 @@ manual annotation) for WMH. Weighting lowers the error in the targeted region (N
 over three seeds) at a small cost in global PSNR (−0.09 dB and −0.26 dB). In this ablation, weighting the brightest 2 % of
 the target (B) gave a similar lesion MAE, and dropping the two-stage schedule (D) did not differ significantly
 (p = 0.079); C and D used a single seed. The WMH rows are a rerun of all variants on one GPU, so the W4 row differs
-slightly from the WMH row of the image-similarity table above (MAE 0.095), which comes from a separate training run.
+slightly from the WMH row of the table above (MAE 0.095), which comes from a separate training run.
 
 ![Weighted region M per task](../assets/fig3_weighted_regions.png)
 

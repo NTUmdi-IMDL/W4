@@ -1,5 +1,48 @@
 # Results gallery
 
+## Synthetic samples: other MRI → CT regions
+
+Sagittal, coronal and axial views of the test case with the lowest W4 error in each test set. The error maps are scaled
+from 0 to 400 HU.
+
+**SynthRAD2023 pelvis**
+
+<table>
+  <tr><th align="center">Input MRI</th><th align="center">Real CT</th></tr>
+  <tr><td><img src="../assets/demo/mr2ct_pelvis_input.gif" alt="input" width="100%"></td><td><img src="../assets/demo/mr2ct_pelvis_real.gif" alt="real" width="100%"></td></tr>
+  <tr><th align="center">W4 (synthetic CT)</th><th align="center">Absolute error</th></tr>
+  <tr><td><img src="../assets/demo/mr2ct_pelvis_w4.gif" alt="w4" width="100%"></td><td><img src="../assets/demo/mr2ct_pelvis_error.gif" alt="error" width="100%"></td></tr>
+</table>
+
+**SynthRAD2025 head and neck**
+
+<table>
+  <tr><th align="center">Input MRI</th><th align="center">Real CT</th></tr>
+  <tr><td><img src="../assets/demo/mr2ct_headneck_input.gif" alt="input" width="100%"></td><td><img src="../assets/demo/mr2ct_headneck_real.gif" alt="real" width="100%"></td></tr>
+  <tr><th align="center">W4 (synthetic CT)</th><th align="center">Absolute error</th></tr>
+  <tr><td><img src="../assets/demo/mr2ct_headneck_w4.gif" alt="w4" width="100%"></td><td><img src="../assets/demo/mr2ct_headneck_error.gif" alt="error" width="100%"></td></tr>
+</table>
+
+**SynthRAD2025 thorax**
+
+<table>
+  <tr><th align="center">Input MRI</th><th align="center">Real CT</th></tr>
+  <tr><td><img src="../assets/demo/mr2ct_thorax_input.gif" alt="input" width="100%"></td><td><img src="../assets/demo/mr2ct_thorax_real.gif" alt="real" width="100%"></td></tr>
+  <tr><th align="center">W4 (synthetic CT)</th><th align="center">Absolute error</th></tr>
+  <tr><td><img src="../assets/demo/mr2ct_thorax_w4.gif" alt="w4" width="100%"></td><td><img src="../assets/demo/mr2ct_thorax_error.gif" alt="error" width="100%"></td></tr>
+</table>
+
+**SynthRAD2025 abdomen**
+
+<table>
+  <tr><th align="center">Input MRI</th><th align="center">Real CT</th></tr>
+  <tr><td><img src="../assets/demo/mr2ct_abdomen_input.gif" alt="input" width="100%"></td><td><img src="../assets/demo/mr2ct_abdomen_real.gif" alt="real" width="100%"></td></tr>
+  <tr><th align="center">W4 (synthetic CT)</th><th align="center">Absolute error</th></tr>
+  <tr><td><img src="../assets/demo/mr2ct_abdomen_w4.gif" alt="w4" width="100%"></td><td><img src="../assets/demo/mr2ct_abdomen_error.gif" alt="error" width="100%"></td></tr>
+</table>
+
+## Figures from the paper
+
 All figures come from the paper and its supplementary analyses. In the qualitative figures the columns are input,
 Med-DDPM, VolDiT, JiR, **W4** and the real image; each image row is followed by its absolute error map, and the number in
 each panel is the whole-volume MAE of that case (W4 in green). Every qualitative figure shows the test case with the

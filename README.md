@@ -23,6 +23,15 @@ data set; the comparison with the baselines under [Results](#results) uses the m
   <tr><td><img src="assets/demo/mr2ct_w4.gif" alt="w4" width="100%"></td><td><img src="assets/demo/mr2ct_error.gif" alt="error" width="100%"></td></tr>
 </table>
 
+**T1W → FLAIR** (WMH)
+
+<table>
+  <tr><th align="center">Input T1W</th><th align="center">Real FLAIR</th></tr>
+  <tr><td><img src="assets/demo/t1w2flair_input.gif" alt="input" width="100%"></td><td><img src="assets/demo/t1w2flair_real.gif" alt="real" width="100%"></td></tr>
+  <tr><th align="center">W4 (synthetic FLAIR)</th><th align="center">Absolute error</th></tr>
+  <tr><td><img src="assets/demo/t1w2flair_w4.gif" alt="w4" width="100%"></td><td><img src="assets/demo/t1w2flair_error.gif" alt="error" width="100%"></td></tr>
+</table>
+
 **T1W → T1CE** (NTUH, shown inside the brain mask)
 
 <table>
@@ -31,6 +40,9 @@ data set; the comparison with the baselines under [Results](#results) uses the m
   <tr><th align="center">W4 (synthetic T1CE)</th><th align="center">Absolute error</th></tr>
   <tr><td><img src="assets/demo/t1w2t1ce_w4.gif" alt="w4" width="100%"></td><td><img src="assets/demo/t1w2t1ce_error.gif" alt="error" width="100%"></td></tr>
 </table>
+
+Samples for the other MRI → CT regions (pelvis, head and neck, thorax, abdomen) are in
+[docs/GALLERY.md](docs/GALLERY.md#synthetic-samples-other-mri--ct-regions).
 
 ## Results
 
@@ -154,3 +166,6 @@ Released under GPL-3.0 (see `LICENSE`). The network in `meddpm/` comes from
 [denoising-diffusion-pytorch](https://github.com/lucidrains/denoising-diffusion-pytorch) (both MIT); their license texts
 and the list of files we changed are in `meddpm/`. Claude (Anthropic) assisted with the organisation and documentation
 of this repository.
+
+The sample images of SynthRAD2023, SynthRAD2025 and the WMH Segmentation Challenge are shown under the CC BY-NC 4.0
+licence of these data sets (Thummerer et al., *Medical Physics* 2023 and 2025; Kuijf et al., *IEEE TMI* 2019).

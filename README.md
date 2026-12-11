@@ -133,10 +133,13 @@ Training and inference need a CUDA GPU.
 
 <table>
   <tr><th width="120" align="left"><code>--task</code></th><th width="200" align="center">Translation</th><th width="316" align="center">Data</th><th width="200" align="center">L2 → W4 steps</th></tr>
-  <tr><td align="left"><code>ct</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, brain</td><td align="center">20k → 60k</td></tr>
-  <tr><td align="left"><code>flair</code></td><td align="center">T1W → FLAIR</td><td align="center">MICCAI WMH 2017</td><td align="center">5k → 15k</td></tr>
+  <tr><td align="left"><code>ct</code></td><td align="center">MRI → CT</td><td align="center"><a href="https://doi.org/10.5281/zenodo.7260705">SynthRAD2023</a> Task 1, brain</td><td align="center">20k → 60k</td></tr>
+  <tr><td align="left"><code>flair</code></td><td align="center">T1W → FLAIR</td><td align="center"><a href="https://doi.org/10.34894/AECRSD">MICCAI WMH 2017</a></td><td align="center">5k → 15k</td></tr>
   <tr><td align="left"><code>t1ce</code></td><td align="center">T1W → T1CE</td><td align="center">NTUH (in-house, not public)</td><td align="center">40k → 120k</td></tr>
 </table>
+
+The other MRI → CT experiments of the paper use SynthRAD2023 Task 1 pelvis and
+[SynthRAD2025](https://doi.org/10.5281/zenodo.14918089) Task 1 (head and neck, thorax, abdomen).
 
 ```bash
 python prep/synthrad.py /path/to/SynthRAD2023/Task1/brain /path/to/data_ct

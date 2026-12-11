@@ -142,15 +142,15 @@ The other MRI → CT experiments of the paper use SynthRAD2023 Task 1 pelvis and
 [SynthRAD2025](https://doi.org/10.5281/zenodo.14918089) Task 1 (head and neck, thorax, abdomen).
 
 <table>
-  <tr><th width="316" align="left">Data set</th><th width="130" align="center">Train</th><th width="130" align="center">Validation</th><th width="130" align="center">Test</th><th width="130" align="center">Seed</th></tr>
-  <tr><td align="left">NTUH (scans)</td><td align="center">2161</td><td align="center">269</td><td align="center">244</td><td align="center">0</td></tr>
-  <tr><td align="left">SynthRAD2023 brain</td><td align="center">144</td><td align="center">18</td><td align="center">18</td><td align="center">42</td></tr>
-  <tr><td align="left">SynthRAD2023 pelvis</td><td align="center">144</td><td align="center">18</td><td align="center">18</td><td align="center">42</td></tr>
-  <tr><td align="left">SynthRAD2025 (three regions)</td><td align="center">411</td><td align="center">50</td><td align="center">52</td><td align="center">42</td></tr>
-  <tr><td align="left">MICCAI WMH 2017</td><td align="center">54</td><td align="center">6</td><td align="center">110</td><td align="center">42</td></tr>
+  <tr><th width="316" align="left">Data set</th><th width="174" align="center">Train</th><th width="174" align="center">Validation</th><th width="172" align="center">Test</th></tr>
+  <tr><td align="left">NTUH (scans)</td><td align="center">2161</td><td align="center">269</td><td align="center">244</td></tr>
+  <tr><td align="left">SynthRAD2023 brain</td><td align="center">144</td><td align="center">18</td><td align="center">18</td></tr>
+  <tr><td align="left">SynthRAD2023 pelvis</td><td align="center">144</td><td align="center">18</td><td align="center">18</td></tr>
+  <tr><td align="left">SynthRAD2025 (three regions)</td><td align="center">411</td><td align="center">50</td><td align="center">52</td></tr>
+  <tr><td align="left">MICCAI WMH 2017</td><td align="center">54</td><td align="center">6</td><td align="center">110</td></tr>
 </table>
 
-SynthRAD is split 80/10/10, stratified by centre (and by region for SynthRAD2025). NTUH is split by patient
+SynthRAD is split 80/10/10, stratified by centre (seed 42). NTUH is split by patient
 (1991/250/223 patients); the test scans are those with tumour annotations. WMH uses the official test set, and
 six of the 60 official training cases (two per centre) for validation.
 

@@ -126,10 +126,10 @@ Columns: input, Med-DDPM, VolDiT, JiR, W4, real image. Each image row is followe
 Adapted to the shared splits and input sizes as described in Appendix B of the paper.
 
 <table>
-  <tr><th width="110" align="left">Method</th><th width="468" align="left">Paper</th><th width="130" align="center">Official code</th><th width="130" align="center">Adapted code</th></tr>
-  <tr><td align="left">Med&#8209;DDPM</td><td align="left">Dorjsembe et al., <a href="https://doi.org/10.1109/JBHI.2024.3385504">Conditional Diffusion Models for Semantic 3D Brain MRI Synthesis</a>, IEEE JBHI 2024</td><td align="center"><a href="https://github.com/mobaidoctor/med-ddpm">GitHub</a></td><td align="center"><a href="baselines/meddpm"><code>baselines/meddpm</code></a></td></tr>
-  <tr><td align="left">VolDiT</td><td align="left">Seyfarth et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_57">VolDiT: Controllable Volumetric Medical Image Synthesis with Diffusion Transformers</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/Cardio-AI/voldit">GitHub</a></td><td align="center"><a href="baselines/voldit"><code>baselines/voldit</code></a></td></tr>
-  <tr><td align="left">JiR</td><td align="left">Mei et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_54">Time Matters: Rethinking Diffusion and Flow Models in One-Step Medical Image Translation</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/siyuan-mei/JiR">GitHub</a></td><td align="center"><a href="baselines/jir"><code>baselines/jir</code></a></td></tr>
+  <tr><th width="110" align="left">Method</th><th width="568" align="left">Paper</th><th width="160" align="center">Code</th></tr>
+  <tr><td align="left">Med&#8209;DDPM</td><td align="left">Dorjsembe et al., <a href="https://doi.org/10.1109/JBHI.2024.3385504">Conditional Diffusion Models for Semantic 3D Brain MRI Synthesis</a>, IEEE JBHI 2024</td><td align="center"><a href="https://github.com/mobaidoctor/med-ddpm">official</a> · <a href="baselines/meddpm">adapted</a></td></tr>
+  <tr><td align="left">VolDiT</td><td align="left">Seyfarth et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_57">VolDiT: Controllable Volumetric Medical Image Synthesis with Diffusion Transformers</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/Cardio-AI/voldit">official</a> · <a href="baselines/voldit">adapted</a></td></tr>
+  <tr><td align="left">JiR</td><td align="left">Mei et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_54">Time Matters: Rethinking Diffusion and Flow Models in One-Step Medical Image Translation</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/siyuan-mei/JiR">official</a> · <a href="baselines/jir">adapted</a></td></tr>
 </table>
 
 ## Usage

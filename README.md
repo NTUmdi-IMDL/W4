@@ -121,6 +121,18 @@ Columns: input, Med-DDPM, VolDiT, JiR, W4, real image. Each image row is followe
 
 </details>
 
+## Baselines
+
+Papers and official code of the three baselines. Changes we made to fit the shared splits and input sizes are
+described in Appendix B of the paper.
+
+<table>
+  <tr><th width="120" align="left">Method</th><th align="left">Paper</th><th width="100" align="center">Code</th></tr>
+  <tr><td align="left">Med&#8209;DDPM</td><td align="left">Dorjsembe et al., <a href="https://doi.org/10.1109/JBHI.2024.3385504">Conditional Diffusion Models for Semantic 3D Brain MRI Synthesis</a>, IEEE JBHI 2024</td><td align="center"><a href="https://github.com/mobaidoctor/med-ddpm">GitHub</a></td></tr>
+  <tr><td align="left">VolDiT</td><td align="left">Seyfarth et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_57">VolDiT: Controllable Volumetric Medical Image Synthesis with Diffusion Transformers</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/Cardio-AI/voldit">GitHub</a></td></tr>
+  <tr><td align="left">JiR</td><td align="left">Mei et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_54">Time Matters: Rethinking Diffusion and Flow Models in One-Step Medical Image Translation</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/siyuan-mei/JiR">GitHub</a></td></tr>
+</table>
+
 ## Installation
 
 ```bash
@@ -138,26 +150,80 @@ Training and inference need a CUDA GPU.
   <tr><td align="left"><code>t1ce</code></td><td align="center">T1W → T1CE</td><td align="center">NTUH (in-house, not public)</td><td align="center">40k → 120k</td></tr>
 </table>
 
-The other MRI → CT experiments of the paper use SynthRAD2023 Task 1 pelvis and
-[SynthRAD2025](https://doi.org/10.5281/zenodo.14918089) Task 1 (head and neck, thorax, abdomen).
+The other MRI → CT experiments of the paper use SynthRAD2023 Task 1 pelvis and SynthRAD2025 Task 1 (head and neck,
+thorax, abdomen).
 
 <table>
-  <tr><th width="316" align="left">Data set</th><th width="174" align="center">Train</th><th width="174" align="center">Validation</th><th width="172" align="center">Test</th></tr>
-  <tr><td align="left">NTUH (scans)</td><td align="center">2161</td><td align="center">269</td><td align="center">244</td></tr>
-  <tr><td align="left">SynthRAD2023 brain</td><td align="center">144</td><td align="center">18</td><td align="center">18</td></tr>
-  <tr><td align="left">SynthRAD2023 pelvis</td><td align="center">144</td><td align="center">18</td><td align="center">18</td></tr>
-  <tr><td align="left">SynthRAD2025 (three regions)</td><td align="center">411</td><td align="center">50</td><td align="center">52</td></tr>
-  <tr><td align="left">MICCAI WMH 2017</td><td align="center">54</td><td align="center">6</td><td align="center">110</td></tr>
+  <tr><th width="220" align="left">Data set</th><th align="center">Website</th><th align="center">Download</th><th width="70" align="center">Train</th><th width="70" align="center">Val</th><th width="70" align="center">Test</th><th align="center">Split (CSV)</th></tr>
+  <tr><td align="left">SynthRAD2023 Task 1 brain</td><td align="center"><a href="https://synthrad2023.grand-challenge.org/">synthrad2023</a></td><td align="center"><a href="https://doi.org/10.5281/zenodo.7260705">Zenodo</a></td><td align="center">144</td><td align="center">18</td><td align="center">18</td><td align="center"><a href="splits/synthrad2023_brain.csv">synthrad2023_brain.csv</a></td></tr>
+  <tr><td align="left">SynthRAD2023 Task 1 pelvis</td><td align="center"><a href="https://synthrad2023.grand-challenge.org/">synthrad2023</a></td><td align="center"><a href="https://doi.org/10.5281/zenodo.7260705">Zenodo</a></td><td align="center">144</td><td align="center">18</td><td align="center">18</td><td align="center"><a href="splits/synthrad2023_pelvis.csv">synthrad2023_pelvis.csv</a></td></tr>
+  <tr><td align="left">SynthRAD2025 Task 1 (three regions)</td><td align="center"><a href="https://synthrad2025.grand-challenge.org/">synthrad2025</a></td><td align="center"><a href="https://doi.org/10.5281/zenodo.14918089">Zenodo</a></td><td align="center">411</td><td align="center">50</td><td align="center">52</td><td align="center"><a href="splits/synthrad2025.csv">synthrad2025.csv</a></td></tr>
+  <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://wmh.isi.uu.nl/">wmh.isi.uu.nl</a></td><td align="center"><a href="https://doi.org/10.34894/AECRSD">DataverseNL</a></td><td align="center">54</td><td align="center">6</td><td align="center">110</td><td align="center"><a href="splits/wmh2017.csv">wmh2017.csv</a></td></tr>
 </table>
 
-SynthRAD is split 80/10/10, stratified by centre (seed 42). NTUH is split by patient
-(1991/250/223 patients); the test scans are those with tumour annotations. WMH uses the official test set, and
-six of the 60 official training cases (two per centre) for validation.
+Each CSV in [`splits/`](splits) lists every case with its `split` (`train`, `val` or `test`). SynthRAD is split
+80/10/10, stratified by centre (seed 42; SynthRAD2025 by region and centre); `prep/synthrad.py` writes the same split.
+WMH uses the official test set, and six of the 60 official training cases (two per centre) for validation;
+`official_folder` gives each case's folder in the official release.
 
 ```bash
 python prep/synthrad.py /path/to/SynthRAD2023/Task1/brain /path/to/data_ct
 python prep/wmh.py /path/to/WMH /path/to/data_flair
 ```
+
+## Pretrained checkpoints
+
+The final checkpoints of W4 and of the three baselines on the four public data sets are attached to the
+[`checkpoints` release](https://github.com/NTUmdi-MIDL/W4/releases/tag/checkpoints) (20 files, 9.8 GB). They produce
+the public-data numbers in the Results tables. Checkpoints trained on the in-house NTUH data are not released.
+
+<table>
+  <tr><th width="200" align="left">Data set</th><th align="center">Med&#8209;DDPM</th><th align="center">VolDiT</th><th align="center">JiR</th><th align="center">W4</th></tr>
+  <tr><td align="left">SynthRAD2023 brain</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_MedDDPM.pt">sr23brain_MedDDPM.pt</a> (637 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_VolDiT_ae.pth">autoencoder</a> (384 MB)<br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_VolDiT_dit.pth">DiT</a> (530 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_JiR.ckpt">sr23brain_JiR.ckpt</a> (423 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_W4.pt">sr23brain_W4.pt</a> (637 MB)</td></tr>
+  <tr><td align="left">SynthRAD2023 pelvis</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_MedDDPM.pt">sr23pelvis_MedDDPM.pt</a> (637 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_VolDiT_ae.pth">autoencoder</a> (384 MB)<br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_VolDiT_dit.pth">DiT</a> (535 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_JiR.ckpt">sr23pelvis_JiR.ckpt</a> (423 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_W4.pt">sr23pelvis_W4.pt</a> (637 MB)</td></tr>
+  <tr><td align="left">SynthRAD2025 (three regions)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_MedDDPM.pt">sr25_MedDDPM.pt</a> (637 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_VolDiT_ae.pth">autoencoder</a> (384 MB)<br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_VolDiT_dit.pth">DiT</a> (538 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_JiR.ckpt">sr25_JiR.ckpt</a> (423 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_W4.pt">sr25_W4.pt</a> (637 MB)</td></tr>
+  <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_MedDDPM.pt">wmh_MedDDPM.pt</a> (637 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_VolDiT_ae.pth">autoencoder</a> (384 MB)<br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_VolDiT_dit.pth">DiT</a> (525 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_JiR.ckpt">wmh_JiR.ckpt</a> (423 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_W4.pt">wmh_W4.pt</a> (637 MB)</td></tr>
+</table>
+
+- W4, Med-DDPM and VolDiT: the final training step. JiR: the epoch with the lowest validation MSE (the rule of the
+  JiR paper). Training lengths are listed in the appendix of the paper.
+- VolDiT needs both files: the autoencoder and the endpoint-fine-tuned DiT.
+- A W4 checkpoint holds the training state; `w4.py` loads its EMA weights (key `ema`). Put the file anywhere and pass
+  its path:
+
+```bash
+python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain_W4.pt --name w4
+```
+
+- The baseline checkpoints are in the format written by each method's official code (see [Baselines](#baselines)).
+
+<details>
+<summary>MD5 checksums</summary>
+
+```
+67589ad98929abb7e39f3ccdc9e293f2  sr23brain_MedDDPM.pt
+b82236e8d4346c22fcb900055f307e8d  sr23brain_VolDiT_ae.pth
+67b2185dd8343a82d11c45c39bd074d4  sr23brain_VolDiT_dit.pth
+9c429664b5bfb6ac8f36a1ec75ad1d7f  sr23brain_JiR.ckpt
+71715730d50067a6b67321e3ac927821  sr23brain_W4.pt
+5415ca2406accd8ca3267130b9477d30  sr23pelvis_MedDDPM.pt
+ce636fc31ba7d75bdafab59e3501b233  sr23pelvis_VolDiT_ae.pth
+3f0490b04e55c8dca5868def95b82a1a  sr23pelvis_VolDiT_dit.pth
+8ed562bfe0471ca3e79ede5c6a3f5177  sr23pelvis_JiR.ckpt
+a1375bbd80e2a4d231815ef60d5b46f8  sr23pelvis_W4.pt
+86bb9c00c48836492f8f1959a49006a1  sr25_MedDDPM.pt
+dda7d6105ca0e088b96445366ebf4bac  sr25_VolDiT_ae.pth
+3f40c7dcf3e2ff8e28189464c181ee06  sr25_VolDiT_dit.pth
+c4e07a83f55d0e74be7feea578c30124  sr25_JiR.ckpt
+d732b5412f7f6eefce67311c9903475a  sr25_W4.pt
+fb451943eb338ed4f532d63f1426829b  wmh_MedDDPM.pt
+a6872307513a6678c763b8c351962eb8  wmh_VolDiT_ae.pth
+786605b3d7fa9aaddc8cd1ed0a35655f  wmh_VolDiT_dit.pth
+fa0fdfe328a3e05abb32aec487d2e755  wmh_JiR.ckpt
+48c35fbf9b4e460bff7bc3fad553c44a  wmh_W4.pt
+```
+
+</details>
 
 ## Training
 

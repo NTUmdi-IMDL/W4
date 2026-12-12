@@ -9,7 +9,7 @@ T1W → T1CE, MRI → CT and T1W → FLAIR.
 
 <p align="center"><img src="assets/fig1_overview.png" alt="Overview of W4" width="92%"></p>
 
-<p align="center"><a href="#synthetic-samples">Samples</a> · <a href="#results">Results</a> · <a href="#baselines">Baselines</a> · <a href="#installation">Installation</a> · <a href="#data">Data</a> · <a href="#training">Training</a> · <a href="#pretrained-checkpoints">Checkpoints</a> · <a href="#evaluation">Evaluation</a> · <a href="#citation">Citation</a></p>
+<p align="center"><a href="#synthetic-samples">Samples</a> · <a href="#results">Results</a> · <a href="#baselines">Baselines</a> · <a href="#usage">Usage</a> (<a href="#2-data">data</a>, <a href="#3-training">training</a>, <a href="#4-pretrained-checkpoints">checkpoints</a>, <a href="#5-inference-and-evaluation">evaluation</a>) · <a href="#citation">Citation</a></p>
 
 ## Synthetic samples
 
@@ -132,7 +132,9 @@ Adapted to the shared splits and input sizes as described in Appendix B of the p
   <tr><td align="left">JiR</td><td align="left">Mei et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_54">Time Matters: Rethinking Diffusion and Flow Models in One-Step Medical Image Translation</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/siyuan-mei/JiR">GitHub</a></td></tr>
 </table>
 
-## Installation
+## Usage
+
+### 1. Installation
 
 ```bash
 pip install -r requirements.txt
@@ -140,7 +142,7 @@ pip install -r requirements.txt
 
 Training and inference need a CUDA GPU.
 
-## Data
+### 2. Data
 
 <table>
   <tr><th width="262" align="left">Data set</th><th width="110" align="center">Website</th><th width="90" align="center">Download</th><th width="54" align="center">Train</th><th width="50" align="center">Val</th><th width="50" align="center">Test</th><th width="222" align="center">Split (CSV)</th></tr>
@@ -150,8 +152,8 @@ Training and inference need a CUDA GPU.
   <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://wmh.isi.uu.nl/">wmh.isi.uu.nl</a></td><td align="center"><a href="https://doi.org/10.34894/AECRSD">DataverseNL</a></td><td align="center">54</td><td align="center">6</td><td align="center">110</td><td align="center"><a href="splits/wmh2017.csv">wmh2017.csv</a></td></tr>
 </table>
 
-[`splits/`](splits) lists the split of every case. SynthRAD: 80/10/10, stratified by centre (SynthRAD2025: region and centre), seed 42. WMH: the
-official test set, with six official training cases (two per centre) for validation.
+[`splits/`](splits) lists the split of every case. SynthRAD: 80/10/10, stratified by centre (SynthRAD2025: region and
+centre), seed 42. WMH: the official test set, with six official training cases (two per centre) for validation.
 
 ```bash
 python prep/synthrad.py /path/to/SynthRAD2023/Task1/brain /path/to/data_ct
@@ -160,7 +162,7 @@ python prep/synthrad.py --dataset sr25 /path/to/synthRAD2025_Task1_Train/Task1 /
 python prep/wmh.py /path/to/WMH /path/to/data_flair
 ```
 
-## Training
+### 3. Training
 
 <table>
   <tr><th width="120" align="left"><code>--task</code></th><th width="200" align="center">Translation</th><th width="316" align="center">Data</th><th width="200" align="center">L2 → W4 steps</th></tr>
@@ -185,7 +187,7 @@ python w4.py train   --task ct --stage w4 --root DATA
 
 Settings: `configs/<task>.yaml`.
 
-## Pretrained checkpoints
+### 4. Pretrained checkpoints
 
 20 files (9.8 GB) on the [`checkpoints` release](https://github.com/NTUmdi-MIDL/W4/releases/tag/checkpoints), for the
 four public data sets. NTUH checkpoints are not released.
@@ -200,11 +202,7 @@ four public data sets. NTUH checkpoints are not released.
 
 - W4, Med-DDPM and VolDiT: final training step. JiR: lowest validation MSE.
 - VolDiT needs both files.
-- W4 inference (`w4.py` loads the EMA weights):
-
-```bash
-python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain_W4.pt --name w4
-```
+- `w4.py` loads the EMA weights of a W4 checkpoint.
 
 <details>
 <summary>Notes on the baseline checkpoints and on the data sets without preprocessing scripts</summary>
@@ -247,10 +245,17 @@ fa0fdfe328a3e05abb32aec487d2e755  wmh_JiR.ckpt
 
 </details>
 
-## Evaluation
+### 5. Inference and evaluation
 
-[`evaluation/`](evaluation) computes the metrics of the paper on the public data sets, with the same code for W4 and the baselines;
-[`evaluation/README.md`](evaluation/README.md) gives the definitions and commands.
+Predict the test cases with a checkpoint, then score them. [`evaluation/`](evaluation) computes the metrics of the paper
+on the public data sets, with the same code for W4 and the baselines; definitions and commands are in
+[`evaluation/README.md`](evaluation/README.md).
+
+```bash
+python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain_W4.pt --splits test --name w4
+python evaluation/synthrad_image.py --raw /path/to/SynthRAD2023/Task1/brain --root /path/to/data_ct \
+    --pred_dir /path/to/data_ct/unified/aux/test/w4 --out results/sr23_brain_w4.csv
+```
 
 <table>
   <tr><th width="500" align="left">Metric</th><th width="338" align="left">Script</th></tr>
@@ -262,12 +267,6 @@ fa0fdfe328a3e05abb32aec487d2e755  wmh_JiR.ckpt
   <tr><td>FID, MMD² of Med3D features</td><td><code>med3d_features.py</code>, <code>fid_mmd.py</code></td></tr>
   <tr><td>Mean ± SD, paired Wilcoxon test against W4</td><td><code>stats.py</code></td></tr>
 </table>
-
-```bash
-python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain_W4.pt --splits test --name w4
-python evaluation/synthrad_image.py --raw /path/to/SynthRAD2023/Task1/brain --root /path/to/data_ct \
-    --pred_dir /path/to/data_ct/unified/aux/test/w4 --out results/sr23_brain_w4.csv
-```
 
 ## Citation
 

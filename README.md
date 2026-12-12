@@ -13,8 +13,7 @@ T1W → T1CE, MRI → CT and T1W → FLAIR.
 
 ## Synthetic samples
 
-Sagittal, coronal and axial views of one test volume per task. These are the test cases with the lowest W4 error in each
-data set; the comparison with the baselines under [Results](#results) uses the median case of each task.
+The test case with the lowest W4 error in each data set, in sagittal, coronal and axial views.
 
 **MRI → CT** (SynthRAD2023 brain)
 
@@ -89,7 +88,7 @@ The error maps are scaled from 0 to 400 HU.
 
 ## Results
 
-PSNR (dB) on the test sets, higher is better.
+PSNR (dB) on the test sets.
 
 <table>
   <tr><th width="356" align="left">Test set (cases)</th><th width="120" align="center">Med&#8209;DDPM</th><th width="120" align="center">VolDiT</th><th width="120" align="center">JiR</th><th width="120" align="center">W4</th></tr>
@@ -102,8 +101,7 @@ PSNR (dB) on the test sets, higher is better.
   <tr><td align="left">WMH T1W → FLAIR (110)</td><td align="center">25.53</td><td align="center">23.17</td><td align="center">22.93</td><td align="center"><b>27.08</b></td></tr>
 </table>
 
-Segmentation Dice when the synthetic images are used on their own, higher is better. The last column is the same
-task with real images.
+Segmentation Dice using synthetic images only; *Real* is the same task with real images.
 
 <table>
   <tr><th width="376" align="left">Downstream task</th><th width="113" align="center">Med&#8209;DDPM</th><th width="87" align="center">VolDiT</th><th width="87" align="center">JiR</th><th width="87" align="center">W4</th><th width="86" align="center">Real</th></tr>
@@ -111,8 +109,8 @@ task with real images.
   <tr><td align="left">Tumour segmentation from synthetic T1CE</td><td align="center">0.087</td><td align="center">0.269</td><td align="center">0.379</td><td align="center"><b>0.540</b></td><td align="center">0.645</td></tr>
 </table>
 
-Numbers are test-set means from the paper. The three baselines were retrained on the same splits and scored with the
-same code. W4 shares its 39.8M-parameter network with Med-DDPM and takes 0.59 s per WMH volume (Med-DDPM: 137.8 s).
+The baselines were retrained on the same splits and scored with the same code. W4 has 39.8M parameters and takes
+0.59 s per WMH volume (Med-DDPM: 137.8 s).
 
 <details>
 <summary>Comparison with the baselines on the median test case of each task</summary>
@@ -125,8 +123,7 @@ Columns: input, Med-DDPM, VolDiT, JiR, W4, real image. Each image row is followe
 
 ## Baselines
 
-Papers and official code of the three baselines. Changes we made to fit the shared splits and input sizes are
-described in Appendix B of the paper.
+Adapted to the shared splits and input sizes as described in Appendix B of the paper.
 
 <table>
   <tr><th width="120" align="left">Method</th><th width="618" align="left">Paper</th><th width="100" align="center">Code</th></tr>
@@ -153,10 +150,8 @@ Training and inference need a CUDA GPU.
   <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://wmh.isi.uu.nl/">wmh.isi.uu.nl</a></td><td align="center"><a href="https://doi.org/10.34894/AECRSD">DataverseNL</a></td><td align="center">54</td><td align="center">6</td><td align="center">110</td><td align="center"><a href="splits/wmh2017.csv">wmh2017.csv</a></td></tr>
 </table>
 
-Each CSV in [`splits/`](splits) lists every case with its `split` (`train`, `val` or `test`). SynthRAD is split
-80/10/10, stratified by centre (seed 42; SynthRAD2025 by region and centre); for the brain, `prep/synthrad.py` writes the same split.
-WMH uses the official test set, and six of the 60 official training cases (two per centre) for validation;
-`official_folder` gives each case's folder in the official release.
+[`splits/`](splits) lists the split of every case. SynthRAD: 80/10/10, stratified by centre (seed 42). WMH: the
+official test set, with six official training cases (two per centre) for validation.
 
 ```bash
 python prep/synthrad.py /path/to/SynthRAD2023/Task1/brain /path/to/data_ct
@@ -172,16 +167,13 @@ python prep/wmh.py /path/to/WMH /path/to/data_flair
   <tr><td align="left"><code>t1ce</code></td><td align="center">T1W → T1CE</td><td align="center">NTUH (in-house, not public)</td><td align="center">40k → 120k</td></tr>
 </table>
 
-The other MRI → CT experiments of the paper use SynthRAD2023 Task 1 pelvis and SynthRAD2025 Task 1 (head and neck,
-thorax, abdomen).
+The paper also uses SynthRAD2023 pelvis and SynthRAD2025 (head and neck, thorax, abdomen).
 
 ```bash
 bash run.sh --task ct --root /path/to/data_ct
 ```
 
-This computes the weighted region `M` for the training cases, trains the L2 stage, continues with the W4 stage, and
-writes predictions for the validation and test cases. Finished stages are skipped when the script is run again. The
-steps can also be run one at a time:
+This runs the mask, L2, W4 and prediction steps; finished steps are skipped. One step at a time:
 
 ```bash
 python w4.py mask    --task ct --root DATA
@@ -189,14 +181,12 @@ python w4.py train   --task ct --stage l2 --root DATA
 python w4.py train   --task ct --stage w4 --root DATA
 ```
 
-Settings live in `configs/<task>.yaml` and `w4lib/config.py`; any of them can be overridden on the command line
-(`--max_steps 100`).
+Settings: `configs/<task>.yaml`.
 
 ## Pretrained checkpoints
 
-The final checkpoints of W4 and of the three baselines on the four public data sets are attached to the
-[`checkpoints` release](https://github.com/NTUmdi-MIDL/W4/releases/tag/checkpoints) (20 files, 9.8 GB). They produce
-the public-data numbers in the Results tables. Checkpoints trained on the in-house NTUH data are not released.
+20 files (9.8 GB) on the [`checkpoints` release](https://github.com/NTUmdi-MIDL/W4/releases/tag/checkpoints), for the
+four public data sets. NTUH checkpoints are not released.
 
 <table>
   <tr><th width="238" align="left">Data set</th><th width="130" align="center">Med&#8209;DDPM</th><th width="210" align="center">VolDiT</th><th width="130" align="center">JiR</th><th width="130" align="center">W4</th></tr>
@@ -206,11 +196,9 @@ the public-data numbers in the Results tables. Checkpoints trained on the in-hou
   <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_MedDDPM.pt">637&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_VolDiT_ae.pth">autoencoder,&nbsp;384&nbsp;MB</a><br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_VolDiT_dit.pth">DiT,&nbsp;525&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_JiR.ckpt">423&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_W4.pt">637&nbsp;MB</a></td></tr>
 </table>
 
-- W4, Med-DDPM and VolDiT: the final training step. JiR: the epoch with the lowest validation MSE (the rule of the
-  JiR paper). Training lengths are listed in the appendix of the paper.
-- VolDiT needs both files: the autoencoder and the endpoint-fine-tuned DiT.
-- A W4 checkpoint holds the training state; `w4.py` loads its EMA weights (key `ema`). Put the file anywhere and pass
-  its path:
+- W4, Med-DDPM and VolDiT: final training step. JiR: lowest validation MSE.
+- VolDiT needs both files.
+- W4 inference (`w4.py` loads the EMA weights):
 
 ```bash
 python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain_W4.pt --name w4
@@ -262,7 +250,7 @@ fa0fdfe328a3e05abb32aec487d2e755  wmh_JiR.ckpt
 
 ## Citation
 
-The paper is under review at MIDL 2027. Until it is published, please cite:
+The paper is under review at MIDL 2027.
 
 ```bibtex
 @inproceedings{hung2027w4,

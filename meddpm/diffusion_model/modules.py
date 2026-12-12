@@ -23,7 +23,7 @@ def checkpoint(func, inputs, params, flag):
     :param flag: if False, disable gradient checkpointing.
     """
     if flag:
-        # MODIFIED by the W4 authors, TODO(date: YYYY-MM-DD) (see meddpm/NOTICE):
+        # MODIFIED by the W4 authors, 2026-12-02 (see meddpm/NOTICE):
         # the original custom CheckpointFunction does not re-enter autocast when it recomputes in backward, so under
         # mixed precision the recomputation runs in fp32 and runs out of GPU memory. Replaced by PyTorch's built-in
         # non-reentrant checkpoint; autograd tracks the parameter gradients itself.

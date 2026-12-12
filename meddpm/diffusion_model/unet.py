@@ -306,7 +306,7 @@ def create_model(
             channel_mult = (0.5, 1, 1, 2, 2, 4, 4)
         elif image_size == 256:
             channel_mult = (1, 1, 2, 2, 4, 4)
-        elif image_size == 240:     # MODIFIED by the W4 authors, TODO(date: YYYY-MM-DD): upstream has 128 (see meddpm/NOTICE)
+        elif image_size == 240:     # MODIFIED by the W4 authors, 2026-12-02: upstream has 128 (see meddpm/NOTICE)
             channel_mult = (1, 1, 2, 3, 4)
         elif image_size == 64:
             channel_mult = (1, 2, 3, 4)

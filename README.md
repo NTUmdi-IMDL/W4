@@ -9,7 +9,7 @@ T1W → T1CE, MRI → CT and T1W → FLAIR.
 
 <p align="center"><img src="assets/fig1_overview.png" alt="Overview of W4" width="92%"></p>
 
-<p align="center"><a href="#synthetic-samples">Samples</a> · <a href="#results">Results</a> · <a href="#baselines">Baselines</a> · <a href="#installation">Installation</a> · <a href="#data">Data</a> · <a href="#training">Training</a> · <a href="#pretrained-checkpoints">Checkpoints</a> · <a href="#citation">Citation</a></p>
+<p align="center"><a href="#synthetic-samples">Samples</a> · <a href="#results">Results</a> · <a href="#baselines">Baselines</a> · <a href="#installation">Installation</a> · <a href="#data">Data</a> · <a href="#training">Training</a> · <a href="#pretrained-checkpoints">Checkpoints</a> · <a href="#evaluation">Evaluation</a> · <a href="#citation">Citation</a></p>
 
 ## Synthetic samples
 

@@ -16,14 +16,14 @@ The MIT copyright and permission notices above must be kept with any copy of thi
 
 Modifications by the W4 authors (GPL-3.0 section 5(a))
 -----------------------------------------------------
-  diffusion_model/modules.py   TODO(date: YYYY-MM-DD)
+  diffusion_model/modules.py   2026-12-02
       checkpoint(): the custom reentrant CheckpointFunction is replaced by
       torch.utils.checkpoint.checkpoint(..., use_reentrant=False), so that the
       recomputation in backward keeps bf16 autocast. CheckpointFunction is kept but unused.
-  diffusion_model/logger.py    TODO(date: YYYY-MM-DD)
+  diffusion_model/logger.py    2026-12-02
       replaced: Med-DDPM's logger module is replaced by a two-function stub, so that the network
       imports without the rest of the Med-DDPM repository.
-  diffusion_model/unet.py      TODO(date: YYYY-MM-DD)
+  diffusion_model/unet.py      2026-12-02
       header comment reworded; create_model() accepts image_size 240 where upstream has 128.
       (W4 passes channel_mult explicitly, so this branch is not used.)
   __init__.py, diffusion_model/__init__.py

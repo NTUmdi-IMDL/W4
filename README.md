@@ -7,7 +7,7 @@ W4 is a 3D U-Net trained by direct regression. It predicts the whole target volu
 gives more weight to the voxels that a linear intensity mapping of the source image cannot explain. We use it for
 T1W → T1CE, MRI → CT and T1W → FLAIR.
 
-<p align="center"><img src="assets/fig1_overview.png" alt="Overview of W4" width="92%"></p>
+<p align="center"><img src="assets/fig1_overview.png" alt="Overview of W4" width="100%"></p>
 
 <p align="center"><a href="#synthetic-samples">Samples</a> · <a href="#results">Results</a> · <a href="#baselines">Baselines</a> · <a href="#usage">Usage</a> (<a href="#2-data">data</a>, <a href="#3-training">training</a>, <a href="#4-pretrained-checkpoints">checkpoints</a>, <a href="#5-inference-and-evaluation">evaluation</a>) · <a href="#citation">Citation</a></p>
 

@@ -195,7 +195,13 @@ the public-data numbers in the Results tables. Checkpoints trained on the in-hou
 python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain_W4.pt --name w4
 ```
 
-- The baseline checkpoints are in the format written by each method's official code (see [Baselines](#baselines)).
+- The baselines were adapted to our tasks as described in Appendix B of the paper, so the Med-DDPM and VolDiT
+  checkpoints need the adapted code; the original repositories (see [Baselines](#baselines)) cannot sample them
+  unchanged. Med-DDPM: sampling starts at t* = 225 from an isotonic source-to-target intensity mapping fitted on the
+  training cases. VolDiT: CT-specific intensity handling removed, a 16-channel KL autoencoder instead of the VQ-GAN,
+  the encoded source image concatenated to the DiT input, and endpoint fine-tuning of the final time step; latent
+  scale factors are 5.018295 (SynthRAD2023 brain), 4.134309 (pelvis), 5.183186 (SynthRAD2025) and 4.197391 (WMH).
+  JiR: the official implementation, with per-case body crops padded to a multiple of 32 as input.
 - The preprocessing scripts and configs in this repository cover SynthRAD2023 brain and WMH. The SynthRAD2023 pelvis
   and SynthRAD2025 checkpoints use the same network and training code with the preprocessing described in Appendix B
   of the paper; scripts for these two data sets are not included yet.

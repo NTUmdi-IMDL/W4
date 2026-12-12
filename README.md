@@ -123,15 +123,13 @@ Columns: input, Med-DDPM, VolDiT, JiR, W4, real image. Each image row is followe
 
 ## Baselines
 
-Adapted to the shared splits and input sizes as described in Appendix B of the paper. Our training and sampling code
-for the adapted baselines: [`baselines/meddpm`](baselines/meddpm), [`baselines/voldit`](baselines/voldit),
-[`baselines/jir`](baselines/jir).
+Adapted to the shared splits and input sizes as described in Appendix B of the paper.
 
 <table>
-  <tr><th width="120" align="left">Method</th><th width="618" align="left">Paper</th><th width="100" align="center">Code</th></tr>
-  <tr><td align="left">Med&#8209;DDPM</td><td align="left">Dorjsembe et al., <a href="https://doi.org/10.1109/JBHI.2024.3385504">Conditional Diffusion Models for Semantic 3D Brain MRI Synthesis</a>, IEEE JBHI 2024</td><td align="center"><a href="https://github.com/mobaidoctor/med-ddpm">GitHub</a></td></tr>
-  <tr><td align="left">VolDiT</td><td align="left">Seyfarth et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_57">VolDiT: Controllable Volumetric Medical Image Synthesis with Diffusion Transformers</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/Cardio-AI/voldit">GitHub</a></td></tr>
-  <tr><td align="left">JiR</td><td align="left">Mei et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_54">Time Matters: Rethinking Diffusion and Flow Models in One-Step Medical Image Translation</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/siyuan-mei/JiR">GitHub</a></td></tr>
+  <tr><th width="110" align="left">Method</th><th width="468" align="left">Paper</th><th width="130" align="center">Official code</th><th width="130" align="center">Adapted code</th></tr>
+  <tr><td align="left">Med&#8209;DDPM</td><td align="left">Dorjsembe et al., <a href="https://doi.org/10.1109/JBHI.2024.3385504">Conditional Diffusion Models for Semantic 3D Brain MRI Synthesis</a>, IEEE JBHI 2024</td><td align="center"><a href="https://github.com/mobaidoctor/med-ddpm">GitHub</a></td><td align="center"><a href="baselines/meddpm"><code>baselines/meddpm</code></a></td></tr>
+  <tr><td align="left">VolDiT</td><td align="left">Seyfarth et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_57">VolDiT: Controllable Volumetric Medical Image Synthesis with Diffusion Transformers</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/Cardio-AI/voldit">GitHub</a></td><td align="center"><a href="baselines/voldit"><code>baselines/voldit</code></a></td></tr>
+  <tr><td align="left">JiR</td><td align="left">Mei et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_54">Time Matters: Rethinking Diffusion and Flow Models in One-Step Medical Image Translation</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/siyuan-mei/JiR">GitHub</a></td><td align="center"><a href="baselines/jir"><code>baselines/jir</code></a></td></tr>
 </table>
 
 ## Usage
@@ -150,7 +148,7 @@ Training and inference need a CUDA GPU.
   <tr><th width="262" align="left">Data set</th><th width="110" align="center">Website</th><th width="90" align="center">Download</th><th width="54" align="center">Train</th><th width="50" align="center">Val</th><th width="50" align="center">Test</th><th width="222" align="center">Split (CSV)</th></tr>
   <tr><td align="left">SynthRAD2023 brain</td><td align="center"><a href="https://synthrad2023.grand-challenge.org/">synthrad2023</a></td><td align="center"><a href="https://doi.org/10.5281/zenodo.7260705">Zenodo</a></td><td align="center">144</td><td align="center">18</td><td align="center">18</td><td align="center"><a href="splits/synthrad2023_brain.csv">synthrad2023_brain.csv</a></td></tr>
   <tr><td align="left">SynthRAD2023 pelvis</td><td align="center"><a href="https://synthrad2023.grand-challenge.org/">synthrad2023</a></td><td align="center"><a href="https://doi.org/10.5281/zenodo.7260705">Zenodo</a></td><td align="center">144</td><td align="center">18</td><td align="center">18</td><td align="center"><a href="splits/synthrad2023_pelvis.csv">synthrad2023_pelvis.csv</a></td></tr>
-  <tr><td align="left">SynthRAD2025 (three regions)</td><td align="center"><a href="https://synthrad2025.grand-challenge.org/">synthrad2025</a></td><td align="center"><a href="https://synthrad2025.grand-challenge.org/data">Data page</a></td><td align="center">411</td><td align="center">50</td><td align="center">52</td><td align="center"><a href="splits/synthrad2025.csv">synthrad2025.csv</a></td></tr>
+  <tr><td align="left">SynthRAD2025</td><td align="center"><a href="https://synthrad2025.grand-challenge.org/">synthrad2025</a></td><td align="center"><a href="https://synthrad2025.grand-challenge.org/data">Data page</a></td><td align="center">411</td><td align="center">50</td><td align="center">52</td><td align="center"><a href="splits/synthrad2025.csv">synthrad2025.csv</a></td></tr>
   <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://wmh.isi.uu.nl/">wmh.isi.uu.nl</a></td><td align="center"><a href="https://doi.org/10.34894/AECRSD">DataverseNL</a></td><td align="center">54</td><td align="center">6</td><td align="center">110</td><td align="center"><a href="splits/wmh2017.csv">wmh2017.csv</a></td></tr>
 </table>
 
@@ -201,7 +199,7 @@ four public data sets. NTUH checkpoints are not released.
   <tr><th width="238" align="left">Data set</th><th width="130" align="center">Med&#8209;DDPM</th><th width="210" align="center">VolDiT</th><th width="130" align="center">JiR</th><th width="130" align="center">W4</th></tr>
   <tr><td align="left">SynthRAD2023 brain</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_MedDDPM.pt">637&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_VolDiT_ae.pth">autoencoder,&nbsp;384&nbsp;MB</a><br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_VolDiT_dit.pth">DiT,&nbsp;530&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_JiR.ckpt">423&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_W4.pt">637&nbsp;MB</a></td></tr>
   <tr><td align="left">SynthRAD2023 pelvis</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_MedDDPM.pt">637&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_VolDiT_ae.pth">autoencoder,&nbsp;384&nbsp;MB</a><br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_VolDiT_dit.pth">DiT,&nbsp;535&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_JiR.ckpt">423&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_W4.pt">637&nbsp;MB</a></td></tr>
-  <tr><td align="left">SynthRAD2025 (three regions)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_MedDDPM.pt">637&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_VolDiT_ae.pth">autoencoder,&nbsp;384&nbsp;MB</a><br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_VolDiT_dit.pth">DiT,&nbsp;538&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_JiR.ckpt">423&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_W4.pt">637&nbsp;MB</a></td></tr>
+  <tr><td align="left">SynthRAD2025</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_MedDDPM.pt">637&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_VolDiT_ae.pth">autoencoder,&nbsp;384&nbsp;MB</a><br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_VolDiT_dit.pth">DiT,&nbsp;538&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_JiR.ckpt">423&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_W4.pt">637&nbsp;MB</a></td></tr>
   <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_MedDDPM.pt">637&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_VolDiT_ae.pth">autoencoder,&nbsp;384&nbsp;MB</a><br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_VolDiT_dit.pth">DiT,&nbsp;525&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_JiR.ckpt">423&nbsp;MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_W4.pt">637&nbsp;MB</a></td></tr>
 </table>
 
@@ -258,7 +256,8 @@ on the public data sets, with the same code for W4 and the baselines; definition
 [`evaluation/README.md`](evaluation/README.md).
 
 ```bash
-python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain_W4.pt --splits test --name w4
+python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain_W4.pt \
+    --splits test --name w4
 python evaluation/synthrad_image.py --raw /path/to/SynthRAD2023/Task1/brain --root /path/to/data_ct \
     --pred_dir /path/to/data_ct/unified/aux/test/w4 --out results/sr23_brain_w4.csv
 ```
@@ -280,7 +279,8 @@ The paper is under review at MIDL 2027.
 
 ```bibtex
 @inproceedings{hung2027w4,
-  title     = {Region-Weighted Full-Volume 3D Regression for Medical Image Translation Across Contrast, Modality, and Sequence},
+  title     = {Region-Weighted Full-Volume 3D Regression for Medical Image Translation
+               Across Contrast, Modality, and Sequence},
   author    = {Hung, Shao-Yang and Chang, Chia Hsuan and Dorjsembe, Zolnamar and Xiao, Furen},
   booktitle = {Medical Imaging with Deep Learning (MIDL)},
   year      = {2027},

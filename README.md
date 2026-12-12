@@ -9,6 +9,8 @@ T1W → T1CE, MRI → CT and T1W → FLAIR.
 
 <p align="center"><img src="assets/fig1_overview.png" alt="Overview of W4" width="92%"></p>
 
+<p align="center"><a href="#synthetic-samples">Samples</a> · <a href="#results">Results</a> · <a href="#baselines">Baselines</a> · <a href="#installation">Installation</a> · <a href="#data">Data</a> · <a href="#training">Training</a> · <a href="#pretrained-checkpoints">Checkpoints</a> · <a href="#citation">Citation</a></p>
+
 ## Synthetic samples
 
 Sagittal, coronal and axial views of one test volume per task. These are the test cases with the lowest W4 error in each
@@ -127,7 +129,7 @@ Papers and official code of the three baselines. Changes we made to fit the shar
 described in Appendix B of the paper.
 
 <table>
-  <tr><th width="120" align="left">Method</th><th align="left">Paper</th><th width="100" align="center">Code</th></tr>
+  <tr><th width="120" align="left">Method</th><th width="618" align="left">Paper</th><th width="100" align="center">Code</th></tr>
   <tr><td align="left">Med&#8209;DDPM</td><td align="left">Dorjsembe et al., <a href="https://doi.org/10.1109/JBHI.2024.3385504">Conditional Diffusion Models for Semantic 3D Brain MRI Synthesis</a>, IEEE JBHI 2024</td><td align="center"><a href="https://github.com/mobaidoctor/med-ddpm">GitHub</a></td></tr>
   <tr><td align="left">VolDiT</td><td align="left">Seyfarth et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_57">VolDiT: Controllable Volumetric Medical Image Synthesis with Diffusion Transformers</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/Cardio-AI/voldit">GitHub</a></td></tr>
   <tr><td align="left">JiR</td><td align="left">Mei et al., <a href="https://doi.org/10.1007/978-3-032-38189-7_54">Time Matters: Rethinking Diffusion and Flow Models in One-Step Medical Image Translation</a>, MICCAI 2026</td><td align="center"><a href="https://github.com/siyuan-mei/JiR">GitHub</a></td></tr>
@@ -144,20 +146,10 @@ Training and inference need a CUDA GPU.
 ## Data
 
 <table>
-  <tr><th width="120" align="left"><code>--task</code></th><th width="200" align="center">Translation</th><th width="316" align="center">Data</th><th width="200" align="center">L2 → W4 steps</th></tr>
-  <tr><td align="left"><code>ct</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, brain</td><td align="center">20k → 60k</td></tr>
-  <tr><td align="left"><code>flair</code></td><td align="center">T1W → FLAIR</td><td align="center">MICCAI WMH 2017</td><td align="center">5k → 15k</td></tr>
-  <tr><td align="left"><code>t1ce</code></td><td align="center">T1W → T1CE</td><td align="center">NTUH (in-house, not public)</td><td align="center">40k → 120k</td></tr>
-</table>
-
-The other MRI → CT experiments of the paper use SynthRAD2023 Task 1 pelvis and SynthRAD2025 Task 1 (head and neck,
-thorax, abdomen).
-
-<table>
-  <tr><th width="220" align="left">Data set</th><th align="center">Website</th><th align="center">Download</th><th width="70" align="center">Train</th><th width="70" align="center">Val</th><th width="70" align="center">Test</th><th align="center">Split (CSV)</th></tr>
+  <tr><th width="226" align="left">Data set</th><th width="116" align="center">Website</th><th width="100" align="center">Download</th><th width="58" align="center">Train</th><th width="58" align="center">Val</th><th width="58" align="center">Test</th><th width="222" align="center">Split (CSV)</th></tr>
   <tr><td align="left">SynthRAD2023 Task 1 brain</td><td align="center"><a href="https://synthrad2023.grand-challenge.org/">synthrad2023</a></td><td align="center"><a href="https://doi.org/10.5281/zenodo.7260705">Zenodo</a></td><td align="center">144</td><td align="center">18</td><td align="center">18</td><td align="center"><a href="splits/synthrad2023_brain.csv">synthrad2023_brain.csv</a></td></tr>
   <tr><td align="left">SynthRAD2023 Task 1 pelvis</td><td align="center"><a href="https://synthrad2023.grand-challenge.org/">synthrad2023</a></td><td align="center"><a href="https://doi.org/10.5281/zenodo.7260705">Zenodo</a></td><td align="center">144</td><td align="center">18</td><td align="center">18</td><td align="center"><a href="splits/synthrad2023_pelvis.csv">synthrad2023_pelvis.csv</a></td></tr>
-  <tr><td align="left">SynthRAD2025 Task 1 (three regions)</td><td align="center"><a href="https://synthrad2025.grand-challenge.org/">synthrad2025</a></td><td align="center"><a href="https://synthrad2025.grand-challenge.org/data">Data page</a></td><td align="center">411</td><td align="center">50</td><td align="center">52</td><td align="center"><a href="splits/synthrad2025.csv">synthrad2025.csv</a></td></tr>
+  <tr><td align="left">SynthRAD2025 Task 1, three regions</td><td align="center"><a href="https://synthrad2025.grand-challenge.org/">synthrad2025</a></td><td align="center"><a href="https://synthrad2025.grand-challenge.org/data">Data page</a></td><td align="center">411</td><td align="center">50</td><td align="center">52</td><td align="center"><a href="splits/synthrad2025.csv">synthrad2025.csv</a></td></tr>
   <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://wmh.isi.uu.nl/">wmh.isi.uu.nl</a></td><td align="center"><a href="https://doi.org/10.34894/AECRSD">DataverseNL</a></td><td align="center">54</td><td align="center">6</td><td align="center">110</td><td align="center"><a href="splits/wmh2017.csv">wmh2017.csv</a></td></tr>
 </table>
 
@@ -171,6 +163,35 @@ python prep/synthrad.py /path/to/SynthRAD2023/Task1/brain /path/to/data_ct
 python prep/wmh.py /path/to/WMH /path/to/data_flair
 ```
 
+## Training
+
+<table>
+  <tr><th width="120" align="left"><code>--task</code></th><th width="200" align="center">Translation</th><th width="316" align="center">Data</th><th width="200" align="center">L2 → W4 steps</th></tr>
+  <tr><td align="left"><code>ct</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, brain</td><td align="center">20k → 60k</td></tr>
+  <tr><td align="left"><code>flair</code></td><td align="center">T1W → FLAIR</td><td align="center">MICCAI WMH 2017</td><td align="center">5k → 15k</td></tr>
+  <tr><td align="left"><code>t1ce</code></td><td align="center">T1W → T1CE</td><td align="center">NTUH (in-house, not public)</td><td align="center">40k → 120k</td></tr>
+</table>
+
+The other MRI → CT experiments of the paper use SynthRAD2023 Task 1 pelvis and SynthRAD2025 Task 1 (head and neck,
+thorax, abdomen).
+
+```bash
+bash run.sh --task ct --root /path/to/data_ct
+```
+
+This computes the weighted region `M` for the training cases, trains the L2 stage, continues with the W4 stage, and
+writes predictions for the validation and test cases. Finished stages are skipped when the script is run again. The
+steps can also be run one at a time:
+
+```bash
+python w4.py mask    --task ct --root DATA
+python w4.py train   --task ct --stage l2 --root DATA
+python w4.py train   --task ct --stage w4 --root DATA
+```
+
+Settings live in `configs/<task>.yaml` and `w4lib/config.py`; any of them can be overridden on the command line
+(`--max_steps 100`).
+
 ## Pretrained checkpoints
 
 The final checkpoints of W4 and of the three baselines on the four public data sets are attached to the
@@ -178,11 +199,11 @@ The final checkpoints of W4 and of the three baselines on the four public data s
 the public-data numbers in the Results tables. Checkpoints trained on the in-house NTUH data are not released.
 
 <table>
-  <tr><th width="200" align="left">Data set</th><th align="center">Med&#8209;DDPM</th><th align="center">VolDiT</th><th align="center">JiR</th><th align="center">W4</th></tr>
-  <tr><td align="left">SynthRAD2023 brain</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_MedDDPM.pt">sr23brain_MedDDPM.pt</a> (637 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_VolDiT_ae.pth">autoencoder</a> (384 MB)<br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_VolDiT_dit.pth">DiT</a> (530 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_JiR.ckpt">sr23brain_JiR.ckpt</a> (423 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_W4.pt">sr23brain_W4.pt</a> (637 MB)</td></tr>
-  <tr><td align="left">SynthRAD2023 pelvis</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_MedDDPM.pt">sr23pelvis_MedDDPM.pt</a> (637 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_VolDiT_ae.pth">autoencoder</a> (384 MB)<br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_VolDiT_dit.pth">DiT</a> (535 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_JiR.ckpt">sr23pelvis_JiR.ckpt</a> (423 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_W4.pt">sr23pelvis_W4.pt</a> (637 MB)</td></tr>
-  <tr><td align="left">SynthRAD2025 (three regions)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_MedDDPM.pt">sr25_MedDDPM.pt</a> (637 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_VolDiT_ae.pth">autoencoder</a> (384 MB)<br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_VolDiT_dit.pth">DiT</a> (538 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_JiR.ckpt">sr25_JiR.ckpt</a> (423 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_W4.pt">sr25_W4.pt</a> (637 MB)</td></tr>
-  <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_MedDDPM.pt">wmh_MedDDPM.pt</a> (637 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_VolDiT_ae.pth">autoencoder</a> (384 MB)<br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_VolDiT_dit.pth">DiT</a> (525 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_JiR.ckpt">wmh_JiR.ckpt</a> (423 MB)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_W4.pt">wmh_W4.pt</a> (637 MB)</td></tr>
+  <tr><th width="238" align="left">Data set</th><th width="150" align="center">Med&#8209;DDPM</th><th width="150" align="center">VolDiT</th><th width="150" align="center">JiR</th><th width="150" align="center">W4</th></tr>
+  <tr><td align="left">SynthRAD2023 brain</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_MedDDPM.pt">637 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_VolDiT_ae.pth">autoencoder, 384 MB</a><br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_VolDiT_dit.pth">DiT, 530 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_JiR.ckpt">423 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23brain_W4.pt">637 MB</a></td></tr>
+  <tr><td align="left">SynthRAD2023 pelvis</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_MedDDPM.pt">637 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_VolDiT_ae.pth">autoencoder, 384 MB</a><br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_VolDiT_dit.pth">DiT, 535 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_JiR.ckpt">423 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr23pelvis_W4.pt">637 MB</a></td></tr>
+  <tr><td align="left">SynthRAD2025 (three regions)</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_MedDDPM.pt">637 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_VolDiT_ae.pth">autoencoder, 384 MB</a><br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_VolDiT_dit.pth">DiT, 538 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_JiR.ckpt">423 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/sr25_W4.pt">637 MB</a></td></tr>
+  <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_MedDDPM.pt">637 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_VolDiT_ae.pth">autoencoder, 384 MB</a><br><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_VolDiT_dit.pth">DiT, 525 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_JiR.ckpt">423 MB</a></td><td align="center"><a href="https://github.com/NTUmdi-MIDL/W4/releases/download/checkpoints/wmh_W4.pt">637 MB</a></td></tr>
 </table>
 
 - W4, Med-DDPM and VolDiT: the final training step. JiR: the epoch with the lowest validation MSE (the rule of the
@@ -238,25 +259,6 @@ fa0fdfe328a3e05abb32aec487d2e755  wmh_JiR.ckpt
 ```
 
 </details>
-
-## Training
-
-```bash
-bash run.sh --task ct --root /path/to/data_ct
-```
-
-This computes the weighted region `M` for the training cases, trains the L2 stage, continues with the W4 stage, and
-writes predictions for the validation and test cases. Finished stages are skipped when the script is run again. The
-steps can also be run one at a time:
-
-```bash
-python w4.py mask    --task ct --root DATA
-python w4.py train   --task ct --stage l2 --root DATA
-python w4.py train   --task ct --stage w4 --root DATA
-```
-
-Settings live in `configs/<task>.yaml` and `w4lib/config.py`; any of them can be overridden on the command line
-(`--max_steps 100`).
 
 ## Citation
 

@@ -29,7 +29,7 @@ from w4lib.data import pad, unpad, to_net, from_net           # per-case end pad
 
 __all__ = ["GaussianDiffusion", "build_model", "Volumes", "list_cases", "load_iso", "iso_map", "unpad", "from_net"]
 
-# Network: Med-DDPM U-Net, base 64 channels, channel_mult 1,1,2,3,4, one residual block per level, input = (x_t, source)
+# Network: Med-DDPM U-Net, base 64 channels, channel_mult 1,1,2,3,4, one residual block per encoder level (two per decoder level), input = (x_t, source)
 # (2 channels), output = predicted noise. Same settings as W4 except in_channels = 2.
 UNET = dict(image_size=192, num_channels=64, num_res_blocks=1, in_channels=2, out_channels=1, channel_mult="1,1,2,3,4",
             learn_sigma=False, class_cond=False, attention_resolutions="16", num_heads=1, num_head_channels=-1,

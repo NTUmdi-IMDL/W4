@@ -170,7 +170,7 @@ SynthRAD2025 cases; brain: all splits and a sample of cases).
 ### 3. Training
 
 <table>
-  <tr><th width="120" align="left"><code>--task</code></th><th width="200" align="center">Translation</th><th width="316" align="center">Data</th><th width="200" align="center">L2 → W4 steps</th></tr>
+  <tr><th width="120" align="left"><code>--task</code></th><th width="200" align="center">Translation</th><th width="316" align="center">Data</th><th width="200" align="center">L2 steps → total steps</th></tr>
   <tr><td align="left"><code>ct</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, brain</td><td align="center">20k → 60k</td></tr>
   <tr><td align="left"><code>ct_pelvis</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, pelvis</td><td align="center">5k → 15k</td></tr>
   <tr><td align="left"><code>ct_sr25</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2025 Task 1 (three regions)</td><td align="center">5k → 15k</td></tr>
@@ -194,7 +194,7 @@ Settings: `configs/<task>.yaml`.
 
 ### 4. Pretrained checkpoints
 
-20 files (9.8 GB) on the [`checkpoints` release](https://github.com/NTUmdi-MIDL/W4/releases/tag/checkpoints), for the
+20 files (10.5 GB) on the [`checkpoints` release](https://github.com/NTUmdi-MIDL/W4/releases/tag/checkpoints), for the
 four public data sets. NTUH checkpoints are not released.
 
 <table>

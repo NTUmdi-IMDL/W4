@@ -7,7 +7,7 @@ released checkpoints `*_MedDDPM.pt` and produced the Med-DDPM predictions scored
 ## Changes from upstream Med-DDPM
 
 - **Network.** Med-DDPM's 3D U-Net from [`meddpm/`](../../meddpm) at the repository root (the same code W4 uses; this
-  folder imports it, it does not copy it). Base 64 channels, `channel_mult` 1,1,2,3,4, one residual block per level,
+  folder imports it, it does not copy it). Base 64 channels, `channel_mult` 1,1,2,3,4, one residual block per encoder level and two per decoder level,
   attention only in the bottleneck. Input = noisy target and source image (2 channels), output = predicted noise.
   39.8M parameters.
 - **Diffusion.** Med-DDPM's `GaussianDiffusion` (conditional mode), reduced to the parts that are used

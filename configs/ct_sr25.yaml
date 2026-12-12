@@ -1,0 +1,13 @@
+task: ct_sr25
+description: MR -> CT, SynthRAD2025 Task 1, head and neck + thorax + abdomen pooled in one model (513 cases, 411/50/52 train/val/test), native 1 x 1 x 3 mm grid. Data from prep/synthrad.py --dataset sr25.
+root: ""                                  # data root: pass --root or set it in configs/ct_sr25.local.yaml
+split_csv: splits/split.csv
+enh_region: mask                          # region of the enhancement-mask fit: the provided body mask
+mae_scale: 2012.0                         # logged val MAE in HU ([-1, 1] <- [-1024, 3000] HU)
+mae_unit: HU
+seed: 42
+workers: 6
+grad_ckpt: true                           # as in the reported run (gradient checkpointing on); same maths
+stages:
+  l2:  {max_steps: 5000, eval_every: 1000, keep_every: 1000}
+  w4:  {init_from: l2, max_steps: 15000, decay_start: 12000, decay_steps: 3000, eval_every: 1000, keep_every: 1000}

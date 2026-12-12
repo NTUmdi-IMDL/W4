@@ -150,11 +150,13 @@ Training and inference need a CUDA GPU.
   <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://wmh.isi.uu.nl/">wmh.isi.uu.nl</a></td><td align="center"><a href="https://doi.org/10.34894/AECRSD">DataverseNL</a></td><td align="center">54</td><td align="center">6</td><td align="center">110</td><td align="center"><a href="splits/wmh2017.csv">wmh2017.csv</a></td></tr>
 </table>
 
-[`splits/`](splits) lists the split of every case. SynthRAD: 80/10/10, stratified by centre (seed 42). WMH: the
+[`splits/`](splits) lists the split of every case. SynthRAD: 80/10/10, stratified by centre (SynthRAD2025: region and centre), seed 42. WMH: the
 official test set, with six official training cases (two per centre) for validation.
 
 ```bash
 python prep/synthrad.py /path/to/SynthRAD2023/Task1/brain /path/to/data_ct
+python prep/synthrad.py --dataset pelvis /path/to/SynthRAD2023/Task1/pelvis /path/to/data_pelvis
+python prep/synthrad.py --dataset sr25 /path/to/synthRAD2025_Task1_Train/Task1 /path/to/data_sr25
 python prep/wmh.py /path/to/WMH /path/to/data_flair
 ```
 
@@ -163,11 +165,11 @@ python prep/wmh.py /path/to/WMH /path/to/data_flair
 <table>
   <tr><th width="120" align="left"><code>--task</code></th><th width="200" align="center">Translation</th><th width="316" align="center">Data</th><th width="200" align="center">L2 → W4 steps</th></tr>
   <tr><td align="left"><code>ct</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, brain</td><td align="center">20k → 60k</td></tr>
+  <tr><td align="left"><code>ct_pelvis</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, pelvis</td><td align="center">5k → 15k</td></tr>
+  <tr><td align="left"><code>ct_sr25</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2025 Task 1, three regions</td><td align="center">5k → 15k</td></tr>
   <tr><td align="left"><code>flair</code></td><td align="center">T1W → FLAIR</td><td align="center">MICCAI WMH 2017</td><td align="center">5k → 15k</td></tr>
   <tr><td align="left"><code>t1ce</code></td><td align="center">T1W → T1CE</td><td align="center">NTUH (in-house, not public)</td><td align="center">40k → 120k</td></tr>
 </table>
-
-The paper also uses SynthRAD2023 pelvis and SynthRAD2025 (head and neck, thorax, abdomen).
 
 ```bash
 bash run.sh --task ct --root /path/to/data_ct
@@ -214,9 +216,6 @@ python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain
   the encoded source image concatenated to the DiT input, and endpoint fine-tuning of the final time step; latent
   scale factors are 5.018295 (SynthRAD2023 brain), 4.134309 (pelvis), 5.183186 (SynthRAD2025) and 4.197391 (WMH).
   JiR: the official implementation, with per-case body crops padded to a multiple of 32 as input.
-- The preprocessing scripts and configs in this repository cover SynthRAD2023 brain and WMH. The SynthRAD2023 pelvis
-  and SynthRAD2025 checkpoints use the same network and training code with the preprocessing described in Appendix B
-  of the paper; scripts for these two data sets are not included yet.
 
 </details>
 
@@ -247,6 +246,28 @@ fa0fdfe328a3e05abb32aec487d2e755  wmh_JiR.ckpt
 ```
 
 </details>
+
+## Evaluation
+
+[`evaluation/`](evaluation) computes every metric of the paper, with the same code for W4 and the baselines;
+[`evaluation/README.md`](evaluation/README.md) gives the definitions and commands.
+
+<table>
+  <tr><th width="560" align="left">Metric</th><th width="330" align="left">Script</th></tr>
+  <tr><td>SynthRAD MAE (HU), PSNR, SSIM (official SynthRAD2023 metrics)</td><td><code>synthrad_image.py</code></td></tr>
+  <tr><td>WMH MAE, PSNR, SSIM, lesion MAE</td><td><code>wmh_image.py</code></td></tr>
+  <tr><td>NTUH z-MAE, PSNR, MS-SSIM, enhancement MAE, proxy Dice</td><td><code>ntuh_metrics.py</code></td></tr>
+  <tr><td>CT anatomical consistency: CTseg / TotalSegmentator Dice</td><td><code>ctseg_dice.py</code>, <code>ts_dice.py</code></td></tr>
+  <tr><td>WMH lesion segmentation (official challenge metrics)</td><td><code>wmh_to_native.py</code>, <code>wmh_lesion.py</code></td></tr>
+  <tr><td>FID, MMD² of Med3D features</td><td><code>med3d_features.py</code>, <code>fid_mmd.py</code></td></tr>
+  <tr><td>Mean ± SD, paired Wilcoxon test against W4</td><td><code>stats.py</code></td></tr>
+</table>
+
+```bash
+python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain_W4.pt --splits test --name w4
+python evaluation/synthrad_image.py --raw /path/to/SynthRAD2023/Task1/brain --root /path/to/data_ct \
+    --pred_dir /path/to/data_ct/unified/aux/test/w4 --out results/sr23_brain_w4.csv
+```
 
 ## Citation
 

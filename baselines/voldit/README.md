@@ -64,10 +64,7 @@ python predict.py --dataset wmh        --root /path/to/data_flair     --ae wmh_V
 ```
 
 The paper used seed 42 and fp16 autocast for the DiT step and the decoder (the defaults). The noise of each case
-comes from one `torch.manual_seed(seed)` and the split's sorted case order (`--case` keeps that order). CUDA random
-numbers depend on the GPU model, so the noise, and with it the predictions, match ours exactly only on the same GPU
-model (RTX 4090 for the SynthRAD sets, H200 for WMH). On other GPUs the voxel differences are as large as those between
-two seeds, and the metrics are the same.
+comes from one `torch.manual_seed(seed)` and the split's sorted case order (`--case` keeps that order).
 
 ## Training
 
@@ -96,12 +93,6 @@ VOLDIT_DIR=/path/to/patched/voldit bash train.sh <sr23brain|sr23pelvis|sr25|wmh>
 `ae/final_model.pth` is `<ds>_VolDiT_ae.pth` and `ft_B/ft_<updates>.pth` is `<ds>_VolDiT_dit.pth`. GPU kernels are not deterministic, so retraining gives similar but
 not identical weights.
 
-## Reproducibility check
-
-We applied `voldit.patch` to a fresh clone at `76c7063` and ran `predict.py` with the released checkpoints. On the GPU
-model of the paper run, the outputs are identical voxel by voxel to the predictions scored in the paper (WMH, all 116
-validation and test cases). On another GPU model, the test MAE of SynthRAD2023 brain, pelvis and SynthRAD2025 agrees
-with the paper within 0.4 HU.
 
 ## Licence and attribution
 

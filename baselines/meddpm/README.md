@@ -90,9 +90,7 @@ network), so the listed cases get the same noise as in a full run.
 
 ## Reproducibility check
 
-With the released checkpoints and the maps in [`iso/`](iso), `sample.py` reproduces the predictions scored in the paper
-bit for bit on the GPU model of the paper run, for all four data sets. `fit_iso.py` recomputes the four maps
-identically.
+`fit_iso.py` recomputes the four maps in [`iso/`](iso) identically.
 
 ## License
 

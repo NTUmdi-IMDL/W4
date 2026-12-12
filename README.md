@@ -124,7 +124,8 @@ Columns: input, Med-DDPM, VolDiT, JiR, W4, real image. Each image row is followe
 ## Baselines
 
 Adapted to the shared splits and input sizes as described in Appendix B of the paper. Our training and sampling code
-for the adapted baselines: [`baselines/voldit`](baselines/voldit), [`baselines/jir`](baselines/jir).
+for the adapted baselines: [`baselines/meddpm`](baselines/meddpm), [`baselines/voldit`](baselines/voldit),
+[`baselines/jir`](baselines/jir).
 
 <table>
   <tr><th width="120" align="left">Method</th><th width="618" align="left">Paper</th><th width="100" align="center">Code</th></tr>

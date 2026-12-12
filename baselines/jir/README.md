@@ -97,3 +97,9 @@ python /path/to/W4/baselines/jir/predict_jir.py --jir /path/to/JiR \
 - Score the folder with `evaluation/` like the other methods (`--pred_dir /path/to/pred/jir`).
 - `--check_valstep` compares the first case with the upstream `DiffusionModel.validation_step` output.
 - Inference needs one GPU. A SynthRAD2023 brain volume takes about 0.1 s and 13 GB on an H200.
+
+## Reproducibility check
+
+We cloned the upstream commit, applied `jir.patch` and ran `predict_jir.py` with the released checkpoints on test and
+validation cases of all four data sets. The outputs are bit-identical to the predictions scored in the paper, and the
+inputs built by `jir_cache.py` are bit-identical to the training cache of the released models.

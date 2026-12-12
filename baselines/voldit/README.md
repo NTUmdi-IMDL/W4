@@ -96,6 +96,13 @@ VOLDIT_DIR=/path/to/patched/voldit bash train.sh <sr23brain|sr23pelvis|sr25|wmh>
 `ae/final_model.pth` is `<ds>_VolDiT_ae.pth` and `ft_B/ft_<updates>.pth` is `<ds>_VolDiT_dit.pth`. GPU kernels are not deterministic, so retraining gives similar but
 not identical weights.
 
+## Reproducibility check
+
+We applied `voldit.patch` to a fresh clone at `76c7063` and ran `predict.py` with the released checkpoints. On the GPU
+model of the paper run, the outputs are identical voxel by voxel to the predictions scored in the paper (WMH, all 116
+validation and test cases). On another GPU model, the test MAE of SynthRAD2023 brain, pelvis and SynthRAD2025 agrees
+with the paper within 0.4 HU.
+
 ## Licence and attribution
 
 VolDiT is by Seyfarth et al. ([paper](https://doi.org/10.1007/978-3-032-38189-7_57),

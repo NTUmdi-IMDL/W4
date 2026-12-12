@@ -164,6 +164,9 @@ python prep/synthrad.py --dataset sr25 /path/to/synthRAD2025_Task1_Train/Task1 /
 python prep/wmh.py /path/to/WMH /path/to/data_flair
 ```
 
+The preprocessed SynthRAD arrays, meta files and splits are bit-identical to those used for the paper (all pelvis and
+SynthRAD2025 cases; brain: all splits and a sample of cases).
+
 ### 3. Training
 
 <table>

@@ -92,6 +92,12 @@ The paper predictions were made with PyTorch 2.11 (CUDA 12.8) on the GPUs in the
 model, these commands reproduce them bit for bit. On another GPU model, the last-bit differences grow over the 226
 stochastic steps into a different sample of similar quality.
 
+## Reproducibility check
+
+With the released checkpoints and the maps in [`iso/`](iso), `sample.py` reproduces the predictions scored in the paper
+bit for bit on the GPU model of the paper run, for all four data sets. `fit_iso.py` recomputes the four maps
+identically.
+
 ## License
 
 GPL-3.0, like Med-DDPM and the rest of this repository (see [`LICENSE`](../../LICENSE)). The diffusion code in

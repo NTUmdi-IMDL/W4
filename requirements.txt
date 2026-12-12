@@ -4,4 +4,5 @@ scipy
 pandas
 pyyaml
 nibabel          # prep/
-SimpleITK        # prep/ntuh.py --export_from only
+SimpleITK        # prep/ (SynthRAD2025, NTUH export), evaluation/
+scikit-image     # evaluation/

@@ -166,7 +166,7 @@ python prep/wmh.py /path/to/WMH /path/to/data_flair
   <tr><th width="120" align="left"><code>--task</code></th><th width="200" align="center">Translation</th><th width="316" align="center">Data</th><th width="200" align="center">L2 → W4 steps</th></tr>
   <tr><td align="left"><code>ct</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, brain</td><td align="center">20k → 60k</td></tr>
   <tr><td align="left"><code>ct_pelvis</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, pelvis</td><td align="center">5k → 15k</td></tr>
-  <tr><td align="left"><code>ct_sr25</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2025 Task 1, three regions</td><td align="center">5k → 15k</td></tr>
+  <tr><td align="left"><code>ct_sr25</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2025 Task 1 (three regions)</td><td align="center">5k → 15k</td></tr>
   <tr><td align="left"><code>flair</code></td><td align="center">T1W → FLAIR</td><td align="center">MICCAI WMH 2017</td><td align="center">5k → 15k</td></tr>
   <tr><td align="left"><code>t1ce</code></td><td align="center">T1W → T1CE</td><td align="center">NTUH (in-house, not public)</td><td align="center">40k → 120k</td></tr>
 </table>
@@ -249,11 +249,11 @@ fa0fdfe328a3e05abb32aec487d2e755  wmh_JiR.ckpt
 
 ## Evaluation
 
-[`evaluation/`](evaluation) computes every metric of the paper, with the same code for W4 and the baselines;
+[`evaluation/`](evaluation) computes the metrics of the paper on the public data sets, with the same code for W4 and the baselines;
 [`evaluation/README.md`](evaluation/README.md) gives the definitions and commands.
 
 <table>
-  <tr><th width="560" align="left">Metric</th><th width="330" align="left">Script</th></tr>
+  <tr><th width="500" align="left">Metric</th><th width="338" align="left">Script</th></tr>
   <tr><td>SynthRAD MAE (HU), PSNR, SSIM (official SynthRAD2023 metrics)</td><td><code>synthrad_image.py</code></td></tr>
   <tr><td>WMH MAE, PSNR, SSIM, lesion MAE</td><td><code>wmh_image.py</code></td></tr>
   <tr><td>NTUH z-MAE, PSNR, MS-SSIM, enhancement MAE, proxy Dice</td><td><code>ntuh_metrics.py</code></td></tr>

@@ -1,6 +1,7 @@
 # Evaluation
 
-These scripts compute every metric reported in the paper. All methods (W4, Med-DDPM, VolDiT, JiR) are scored by the same
+These scripts compute the metrics reported in the paper, except the lesion-volume agreement (ICC) and the bootstrap
+intervals of the NTUH tumour segmentation. All methods (W4, Med-DDPM, VolDiT, JiR) are scored by the same
 code on the same test cases.
 
 **Inputs.** Each script reads the preprocessed data written by `prep/*.py` (`<root>/prep/<split>/{tgt,mask,meta}`)

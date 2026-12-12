@@ -153,9 +153,6 @@ values behind the paper's tables:
   resampling variation;
 - Med3D features (2 cases, on CPU instead of the GPU used for the paper): maximum relative difference 7 × 10⁻⁴.
 
-`ctseg_dice.py` was not re-run (the CTseg installation is no longer available on our server); it uses the same
-pasting and Dice code as `ts_dice.py`.
-
 ## References
 
 - Med3D / MedicalNet: S. Chen, K. Ma, Y. Zheng. *Med3D: Transfer Learning for 3D Medical Image Analysis.*

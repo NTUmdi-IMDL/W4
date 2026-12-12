@@ -157,12 +157,12 @@ thorax, abdomen).
   <tr><th width="220" align="left">Data set</th><th align="center">Website</th><th align="center">Download</th><th width="70" align="center">Train</th><th width="70" align="center">Val</th><th width="70" align="center">Test</th><th align="center">Split (CSV)</th></tr>
   <tr><td align="left">SynthRAD2023 Task 1 brain</td><td align="center"><a href="https://synthrad2023.grand-challenge.org/">synthrad2023</a></td><td align="center"><a href="https://doi.org/10.5281/zenodo.7260705">Zenodo</a></td><td align="center">144</td><td align="center">18</td><td align="center">18</td><td align="center"><a href="splits/synthrad2023_brain.csv">synthrad2023_brain.csv</a></td></tr>
   <tr><td align="left">SynthRAD2023 Task 1 pelvis</td><td align="center"><a href="https://synthrad2023.grand-challenge.org/">synthrad2023</a></td><td align="center"><a href="https://doi.org/10.5281/zenodo.7260705">Zenodo</a></td><td align="center">144</td><td align="center">18</td><td align="center">18</td><td align="center"><a href="splits/synthrad2023_pelvis.csv">synthrad2023_pelvis.csv</a></td></tr>
-  <tr><td align="left">SynthRAD2025 Task 1 (three regions)</td><td align="center"><a href="https://synthrad2025.grand-challenge.org/">synthrad2025</a></td><td align="center"><a href="https://doi.org/10.5281/zenodo.14918089">Zenodo</a></td><td align="center">411</td><td align="center">50</td><td align="center">52</td><td align="center"><a href="splits/synthrad2025.csv">synthrad2025.csv</a></td></tr>
+  <tr><td align="left">SynthRAD2025 Task 1 (three regions)</td><td align="center"><a href="https://synthrad2025.grand-challenge.org/">synthrad2025</a></td><td align="center"><a href="https://synthrad2025.grand-challenge.org/data">Data page</a></td><td align="center">411</td><td align="center">50</td><td align="center">52</td><td align="center"><a href="splits/synthrad2025.csv">synthrad2025.csv</a></td></tr>
   <tr><td align="left">MICCAI WMH 2017</td><td align="center"><a href="https://wmh.isi.uu.nl/">wmh.isi.uu.nl</a></td><td align="center"><a href="https://doi.org/10.34894/AECRSD">DataverseNL</a></td><td align="center">54</td><td align="center">6</td><td align="center">110</td><td align="center"><a href="splits/wmh2017.csv">wmh2017.csv</a></td></tr>
 </table>
 
 Each CSV in [`splits/`](splits) lists every case with its `split` (`train`, `val` or `test`). SynthRAD is split
-80/10/10, stratified by centre (seed 42; SynthRAD2025 by region and centre); `prep/synthrad.py` writes the same split.
+80/10/10, stratified by centre (seed 42; SynthRAD2025 by region and centre); for the brain, `prep/synthrad.py` writes the same split.
 WMH uses the official test set, and six of the 60 official training cases (two per centre) for validation;
 `official_folder` gives each case's folder in the official release.
 
@@ -196,6 +196,9 @@ python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain
 ```
 
 - The baseline checkpoints are in the format written by each method's official code (see [Baselines](#baselines)).
+- The preprocessing scripts and configs in this repository cover SynthRAD2023 brain and WMH. The SynthRAD2023 pelvis
+  and SynthRAD2025 checkpoints use the same network and training code with the preprocessing described in Appendix B
+  of the paper; scripts for these two data sets are not included yet.
 
 <details>
 <summary>MD5 checksums</summary>
@@ -243,6 +246,20 @@ python w4.py train   --task ct --stage w4 --root DATA
 
 Settings live in `configs/<task>.yaml` and `w4lib/config.py`; any of them can be overridden on the command line
 (`--max_steps 100`).
+
+## Citation
+
+The paper is under review at MIDL 2027. Until it is published, please cite:
+
+```bibtex
+@inproceedings{hung2027w4,
+  title     = {Region-Weighted Full-Volume 3D Regression for Medical Image Translation Across Contrast, Modality, and Sequence},
+  author    = {Hung, Shao-Yang and Chang, Chia Hsuan and Dorjsembe, Zolnamar and Xiao, Furen},
+  booktitle = {Medical Imaging with Deep Learning (MIDL)},
+  year      = {2027},
+  note      = {Under review}
+}
+```
 
 ## Acknowledgements
 

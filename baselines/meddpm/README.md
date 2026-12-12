@@ -88,9 +88,8 @@ the split in sorted order, so the noise of a case depends on the cases before it
 `--cases A,B` samples only the listed cases. It still advances the generator over the skipped cases (same draws, no
 network), so the listed cases get the same noise as in a full run.
 
-The paper predictions were made with PyTorch 2.11 (CUDA 12.8) on the GPUs in the sampling column above. On the same GPU
-model, these commands reproduce them bit for bit. On another GPU model, the last-bit differences grow over the 226
-stochastic steps into a different sample of similar quality.
+On the GPU model of the paper run, these commands reproduce the paper predictions bit for bit. On another GPU model,
+the last-bit differences grow over the 226 stochastic steps into a different sample of similar quality.
 
 ## Reproducibility check
 

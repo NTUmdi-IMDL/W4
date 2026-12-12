@@ -123,7 +123,8 @@ Columns: input, Med-DDPM, VolDiT, JiR, W4, real image. Each image row is followe
 
 ## Baselines
 
-Adapted to the shared splits and input sizes as described in Appendix B of the paper.
+Adapted to the shared splits and input sizes as described in Appendix B of the paper. Our training and sampling code
+for the adapted baselines: [`baselines/voldit`](baselines/voldit), [`baselines/jir`](baselines/jir).
 
 <table>
   <tr><th width="120" align="left">Method</th><th width="618" align="left">Paper</th><th width="100" align="center">Code</th></tr>
@@ -205,15 +206,16 @@ four public data sets. NTUH checkpoints are not released.
 - `w4.py` loads the EMA weights of a W4 checkpoint.
 
 <details>
-<summary>Notes on the baseline checkpoints and on the data sets without preprocessing scripts</summary>
+<summary>Notes on the baseline checkpoints</summary>
 
 - The baselines were adapted to our tasks as described in Appendix B of the paper, so the Med-DDPM and VolDiT
   checkpoints need the adapted code; the original repositories (see [Baselines](#baselines)) cannot sample them
-  unchanged. Med-DDPM: sampling starts at t* = 225 from an isotonic source-to-target intensity mapping fitted on the
+  unchanged; the adapted code is in [`baselines/`](baselines). Med-DDPM: sampling starts at t* = 225 from an isotonic source-to-target intensity mapping fitted on the
   training cases. VolDiT: CT-specific intensity handling removed, a 16-channel KL autoencoder instead of the VQ-GAN,
   the encoded source image concatenated to the DiT input, and endpoint fine-tuning of the final time step; latent
   scale factors are 5.018295 (SynthRAD2023 brain), 4.134309 (pelvis), 5.183186 (SynthRAD2025) and 4.197391 (WMH).
-  JiR: the official implementation, with per-case body crops padded to a multiple of 32 as input.
+  JiR: the official implementation (commit `943cb55`) with `baselines/jir/jir.patch`, with per-case body crops padded
+  to a multiple of 32 as input.
 
 </details>
 

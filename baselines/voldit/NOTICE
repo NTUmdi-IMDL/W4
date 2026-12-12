@@ -1,0 +1,31 @@
+baselines/voldit/ — modified VolDiT baseline
+===========================================
+
+Origin
+------
+voldit.patch modifies VolDiT (https://github.com/Cardio-AI/voldit), commit 76c7063,
+by Seyfarth et al., licensed under the Apache License, Version 2.0 (copy: LICENSE-VolDiT).
+The patch and everything derived from it by applying it are distributed under the same licence.
+
+Modifications by the W4 authors (Apache-2.0 section 4(b))
+---------------------------------------------------------
+voldit.patch changes the following files of src/ at 76c7063:
+
+  src/models/vqvae.py           AutoencoderKL: 16-channel KL autoencoder (same encoder/decoder as the
+                                VQ-GAN, diagonal Gaussian posterior); optional dead-code restart for VQ
+  src/config_utils.py           build_stage1(): selects KL or VQ stage 1 from the config
+  src/models/dit.py             cond_channels: source latent concatenated to the DiT input
+  src/training/dit_trainer.py   conditioning on the source latent (cond_key); optional, unused for the
+                                baseline: loss-weight map, data shift, residual target
+  src/scripts/train_dit.py      conditional latent loader; optional pixel-space mode (unused)
+  src/data/dataloading.py       CT-specific intensity handling removed; configurable cache rate;
+                                torch.load without safe_globals (torch 2.4)
+  src/scripts/encode_images.py  CT-specific preprocessing and resizing removed; build_stage1()
+  src/scripts/encode_images_cond.py, sample_dit.py, sample_tgca.py
+                                CT-specific intensity handling removed (outputs stay in [-1, 1])
+  src/scripts/train_vqgan.py    build_stage1()
+  src/training/vqgan_trainer.py codebook statistics only for VQ models
+  src/models/tgca.py            optional switches for the TGCA adapter (not used by this baseline)
+
+The scripts and configs in this folder (prepare.py, train.sh, finetune_endpoint.py, predict.py,
+common.py, configs/) are new files written by the W4 authors for this baseline.

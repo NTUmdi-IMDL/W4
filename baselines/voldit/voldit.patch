@@ -1,0 +1,740 @@
+diff --git a/src/config_utils.py b/src/config_utils.py
+index 5fb2855..a8101e4 100644
+--- a/src/config_utils.py
++++ b/src/config_utils.py
+@@ -7,6 +7,15 @@ def get_stage1_params(config):
+     return config.model.params
+ 
+ 
++def build_stage1(config):
++    """Build the stage-1 model selected by stage1.latent_type ("kl" -> AutoencoderKL, default "vq" -> VQVAE).
++    Sampling, encoding and evaluation all go through here, so that a KL checkpoint is never loaded into a VQVAE."""
++    from src.models.vqvae import VQVAE, AutoencoderKL
++    section = config.stage1 if "stage1" in config else config.model
++    cls = AutoencoderKL if section.get("latent_type", "vq") == "kl" else VQVAE
++    return cls(**get_stage1_params(config))
++
++
+ def get_dit_params(config):
+     if "dit" in config:
+         return config.dit.params
+diff --git a/src/data/dataloading.py b/src/data/dataloading.py
+index 95a5410..3ce398a 100644
+--- a/src/data/dataloading.py
++++ b/src/data/dataloading.py
+@@ -89,9 +89,9 @@ def get_dataloader(
+     train_transforms = Compose([
+         LoadImaged(keys=["image"]),
+         EnsureChannelFirstd(keys=["image"]),
+-        ThresholdIntensityd(keys=["image"], threshold=1000, above=False, cval=1000),
+-        ThresholdIntensityd(keys=["image"], threshold=-1000, above=True, cval=-1000),
+-        ScaleIntensityd(keys=["image"], minv=-1.0, maxv=1.0),
++        # CT-specific intensity handling removed (HU clipping to [-1000, 1000] and
++        # ScaleIntensityd): volumes are pre-normalised to [-1, 1] offline, with the
++        # source and target images normalised independently of each other.
+         RandRotated(keys=["image"], range_x=0.0872665, range_y=0.0872665, range_z=0.0872665, prob=0.2),
+         RandFlipd(keys=["image"], spatial_axis=1, prob=0.5),
+         RandSpatialCropd(keys=["image"], roi_size=roi_size, random_size=False),
+@@ -102,9 +102,9 @@ def get_dataloader(
+     val_transforms = Compose([
+         LoadImaged(keys=["image"]),
+         EnsureChannelFirstd(keys=["image"]),
+-        ThresholdIntensityd(keys=["image"], threshold=1000, above=False, cval=1000),
+-        ThresholdIntensityd(keys=["image"], threshold=-1000, above=True, cval=-1000),
+-        ScaleIntensityd(keys=["image"], minv=-1.0, maxv=1.0),
++        # CT-specific intensity handling removed (HU clipping to [-1000, 1000] and
++        # ScaleIntensityd): volumes are pre-normalised to [-1, 1] offline, with the
++        # source and target images normalised independently of each other.
+         CenterSpatialCropd(keys=["image"], roi_size=roi_size),
+         SpatialPadd(keys=["image"], spatial_size=roi_size, constant_values=-1.0),
+         ToTensord(keys=["image"])
+@@ -144,12 +144,10 @@ def get_dataloader(
+ # Shared safe loader for .pt latent files
+ # -------------------------
+ def _safe_load(path):
+-    with torch.serialization.safe_globals([
+-        np.ndarray,
+-        np.dtype,
+-        np._core.multiarray._reconstruct
+-    ]):
+-        return torch.load(path, weights_only=False)
++    # torch.serialization.safe_globals needs torch >= 2.5, and its allowlist only
++    # applies when weights_only=True, which this call does not use. Dropping it keeps
++    # the behaviour identical and works on the torch version the repo pins.
++    return torch.load(path, weights_only=False)
+ 
+ 
+ # -------------------------
+@@ -246,9 +244,9 @@ def get_dit_dataloader(
+         train_transforms = Compose([
+             LoadImaged(keys=["image"]),
+             EnsureChannelFirstd(keys=["image"]),
+-            ThresholdIntensityd(keys=["image"], threshold=1000, above=False, cval=1000),
+-            ThresholdIntensityd(keys=["image"], threshold=-1000, above=True, cval=-1000),
+-            ScaleIntensityd(keys=["image"], minv=-1.0, maxv=1.0),
++            # CT-specific intensity handling removed (HU clipping to [-1000, 1000] and
++            # ScaleIntensityd): volumes are pre-normalised to [-1, 1] offline, with the
++            # source and target images normalised independently of each other.
+             RandRotated(keys=["image"], range_x=0.0872665, range_y=0.0872665, range_z=0.0872665, prob=0.2),
+             RandFlipd(keys=["image"], spatial_axis=1, prob=0.5),
+             RandSpatialCropd(keys=["image"], roi_size=roi_size, random_size=False),
+@@ -258,9 +256,9 @@ def get_dit_dataloader(
+         val_transforms = Compose([
+             LoadImaged(keys=["image"]),
+             EnsureChannelFirstd(keys=["image"]),
+-            ThresholdIntensityd(keys=["image"], threshold=1000, above=False, cval=1000),
+-            ThresholdIntensityd(keys=["image"], threshold=-1000, above=True, cval=-1000),
+-            ScaleIntensityd(keys=["image"], minv=-1.0, maxv=1.0),
++            # CT-specific intensity handling removed (HU clipping to [-1000, 1000] and
++            # ScaleIntensityd): volumes are pre-normalised to [-1, 1] offline, with the
++            # source and target images normalised independently of each other.
+             CenterSpatialCropd(keys=["image"], roi_size=roi_size),
+             SpatialPadd(keys=["image"], spatial_size=roi_size),
+             ToTensord(keys=["image"])
+@@ -308,6 +306,7 @@ def get_tgca_dataloader(
+     use_precomputed_latents: bool = True,
+     preload_latents: bool = True,
+     use_persistent: bool = False,
++    cache_rate: float = 0.5,
+ ) -> tuple[DataLoader, DataLoader]:
+ 
+     train_files = get_datalist_cond(training_ids, condition_keys)
+@@ -321,9 +320,9 @@ def get_tgca_dataloader(
+         train_transforms = Compose([
+             LoadImaged(keys=all_keys),
+             EnsureChannelFirstd(keys=all_keys),
+-            ThresholdIntensityd(keys=["image"], threshold=1000, above=False, cval=1000),
+-            ThresholdIntensityd(keys=["image"], threshold=-1000, above=True, cval=-1000),
+-            ScaleIntensityd(keys=["image"], minv=-1.0, maxv=1.0),
++            # CT-specific intensity handling removed (HU clipping to [-1000, 1000] and
++            # ScaleIntensityd): volumes are pre-normalised to [-1, 1] offline, with the
++            # source and target images normalised independently of each other.
+             RandRotated(keys=all_keys, range_x=0.0872665, range_y=0.0872665, range_z=0.0872665, prob=0.2),
+             RandFlipd(keys=all_keys, spatial_axis=1, prob=0.5),
+             RandSpatialCropd(keys=all_keys, roi_size=roi_size, random_size=False),
+@@ -332,9 +331,9 @@ def get_tgca_dataloader(
+         val_transforms = Compose([
+             LoadImaged(keys=all_keys),
+             EnsureChannelFirstd(keys=all_keys),
+-            ThresholdIntensityd(keys=["image"], threshold=1000, above=False, cval=1000),
+-            ThresholdIntensityd(keys=["image"], threshold=-1000, above=True, cval=-1000),
+-            ScaleIntensityd(keys=["image"], minv=-1.0, maxv=1.0),
++            # CT-specific intensity handling removed (HU clipping to [-1000, 1000] and
++            # ScaleIntensityd): volumes are pre-normalised to [-1, 1] offline, with the
++            # source and target images normalised independently of each other.
+             CenterSpatialCropd(keys=all_keys, roi_size=roi_size),
+             SpatialPadd(keys=all_keys, spatial_size=roi_size),
+             ToTensord(keys=all_keys),
+@@ -344,7 +343,8 @@ def get_tgca_dataloader(
+             train_ds = PersistentDataset(data=train_files, transform=train_transforms, cache_dir="/tmp/tgca_train_cache")
+             val_ds = PersistentDataset(data=val_files, transform=val_transforms, cache_dir="/tmp/tgca_val_cache")
+         else:
+-            train_ds = CacheDataset(data=train_files, transform=train_transforms, cache_rate=0.5)
++            # configurable cache rate (default 0.5 as upstream); set 0 for full-size image inputs to save RAM
++            train_ds = CacheDataset(data=train_files, transform=train_transforms, cache_rate=cache_rate)
+             val_ds = CacheDataset(data=val_files, transform=val_transforms, cache_rate=0.0)
+ 
+     train_sampler = DistributedSampler(train_ds, num_replicas=world_size, rank=rank, shuffle=True) if world_size > 1 else None
+diff --git a/src/models/dit.py b/src/models/dit.py
+index e5a6933..dd5c403 100644
+--- a/src/models/dit.py
++++ b/src/models/dit.py
+@@ -200,13 +200,15 @@ class DiT3D(nn.Module):
+         num_classes,
+         learn_sigma,
+         flash_attention,
++        cond_channels=0,
+     ):
+         super().__init__()
+         self.learn_sigma = learn_sigma
+         self.in_channels = in_channels
+         self.out_channels = in_channels * 2 if learn_sigma else in_channels
++        self.cond_channels = cond_channels
+ 
+-        self.x_embedder = PatchEmbed3D(input_size, patch_size, in_channels, hidden_size)
++        self.x_embedder = PatchEmbed3D(input_size, patch_size, in_channels + cond_channels, hidden_size)
+         self.t_embedder = TimestepEmbedder(hidden_size)
+         self.y_embedder = LabelEmbedder(num_classes, hidden_size, class_dropout_prob)
+ 
+@@ -253,7 +255,12 @@ class DiT3D(nn.Module):
+         x = x.permute(0, 7, 1, 4, 2, 5, 3, 6).reshape(N, C, D * p, H * p, W * p)
+         return x
+ 
+-    def forward(self, x, t, y=None):
++    def forward(self, x, t, y=None, cond=None):
++        if self.cond_channels:
++            if cond is None:   # no condition given: zeros (= unconditional)
++                cond = torch.zeros(x.shape[0], self.cond_channels, *x.shape[2:],
++                                   device=x.device, dtype=x.dtype)
++            x = torch.cat([x, cond], dim=1)
+         x = self.x_embedder(x) + self.pos_embed  # (N, T, D)
+         t = self.t_embedder(t)                    # (N, D)
+         if self.y_embedder.num_classes > 0 and y is not None:
+diff --git a/src/models/tgca.py b/src/models/tgca.py
+index 0558e2d..199b0d2 100644
+--- a/src/models/tgca.py
++++ b/src/models/tgca.py
+@@ -107,6 +107,8 @@ class TGCA3D(nn.Module):
+         self,
+         base_model: DiT3D,
+         condition_channels: int,
++        disable_control_norm: bool = False,
++        embedder_channels: Optional[Sequence[int]] = None,
+         inject_layers: Optional[Union[List[int], int]] = None,
+         finetune_last_n_blocks: int = 0,
+         condition_dropout_prob: float = 0.1,
+@@ -127,11 +129,20 @@ class TGCA3D(nn.Module):
+             for _ in self.inject_layers
+         ])
+ 
++        # LayerNorm on the control path is scale-invariant, which makes the timestep
++        # gate and the per-layer adapter scales mathematically inert and breaks the
++        # zero-initialised-output semantics the adapter relies on. Replacing it with
++        # an identity restores plain ControlNet-style additive conditioning.
++        if disable_control_norm:
++            for blk in base_model.blocks:
++                blk.control_norm = nn.Identity()
++
+         self.condition_embedder = TGCAConditioningEmbedding(
+             spatial_dims=3,
+             in_channels=condition_channels,
+             out_channels=base_model.blocks[0].attn.qkv.in_features,
+-            num_channels=(8, 16, 32, 64, 128),
++            # default keeps the local 4-level (8x) embedder of earlier runs; upstream is (8, 16, 32, 64, 128) = 16x = token grid
++            num_channels=tuple(embedder_channels) if embedder_channels is not None else (8, 16, 32, 64),
+         )
+ 
+         self.time_gate = zero_module(
+diff --git a/src/models/vqvae.py b/src/models/vqvae.py
+index e3cb311..3ad9307 100644
+--- a/src/models/vqvae.py
++++ b/src/models/vqvae.py
+@@ -53,6 +53,8 @@ class EMAQuantizer(nn.Module):
+         commitment_cost: float = 0.25,
+         decay: float = 0.99,
+         epsilon: float = 1e-5,
++        restart_dead_codes: bool = False,
++        dead_code_threshold: float = 1.0,
+         ddp_sync: bool = False,
+     ):
+         super().__init__()
+@@ -65,6 +67,8 @@ class EMAQuantizer(nn.Module):
+         self.commitment_cost = commitment_cost
+         self.decay = decay
+         self.epsilon = epsilon
++        self.restart_dead_codes = restart_dead_codes
++        self.dead_code_threshold = dead_code_threshold
+         self.ddp_sync = ddp_sync
+ 
+         # EMA buffers
+@@ -121,6 +125,19 @@ class EMAQuantizer(nn.Module):
+                 cluster_size = (self.ema_cluster_size + self.epsilon) / (n + self.num_embeddings * self.epsilon) * n
+                 self.embedding.weight.data.copy_(self.ema_w / cluster_size.unsqueeze(1))
+ 
++                # Dead-code restart: a code nobody selects never receives an EMA update
++                # again, so collapse is permanent without this. Move dead codes onto
++                # actual encoder outputs from the current batch to put them back in play.
++                if self.restart_dead_codes:
++                    dead = self.ema_cluster_size < self.dead_code_threshold
++                    n_dead = int(dead.sum())
++                    if n_dead > 0:
++                        pick = torch.randint(0, inputs_flat.shape[0], (n_dead,), device=inputs_flat.device)
++                        new_codes = inputs_flat[pick].detach()
++                        self.embedding.weight.data[dead] = new_codes
++                        self.ema_w.data[dead] = new_codes
++                        self.ema_cluster_size.data[dead] = self.dead_code_threshold
++
+         # Commitment loss
+         loss = self.commitment_cost * F.mse_loss(quantized.detach(), inputs)
+         quantized = inputs + (quantized - inputs).detach()  # straight-through
+@@ -279,6 +296,7 @@ class VQVAE(nn.Module):
+                  upsample_parameters=((2,4,1,1,0),(2,4,1,1,0),(2,4,1,1,0)),
+                  num_embeddings=32, embedding_dim=64,
+                  commitment_cost=0.25, decay=0.99, epsilon=1e-5,
++                 restart_dead_codes=False, dead_code_threshold=1.0,
+                  dropout=0.0, act=Act.RELU, output_act=None,
+                  use_checkpointing=False, ddp_sync=False):
+         super().__init__()
+@@ -297,6 +315,8 @@ class VQVAE(nn.Module):
+             commitment_cost=commitment_cost,
+             decay=decay,
+             epsilon=epsilon,
++            restart_dead_codes=restart_dead_codes,
++            dead_code_threshold=dead_code_threshold,
+             ddp_sync=ddp_sync
+         ))
+         self.use_checkpointing = use_checkpointing
+@@ -330,3 +350,58 @@ class VQVAE(nn.Module):
+         e, _, _ = self.quantize(z)
+         image = self.decode(e)
+         return image
++
++
++class AutoencoderKL(nn.Module):
++    """Continuous-latent stage 1: the same Encoder / Decoder as VQVAE above, with the codebook replaced by a
++    diagonal Gaussian posterior.
++
++    The encoder outputs 2 * embedding_dim channels (mu, logvar). The KL term is summed over all latent elements
++    and averaged over the batch, while the reconstruction loss is a mean (the MONAI 3D LDM convention, under which
++    kl_weight = 1e-6 has its usual strength). forward() returns the same tuple as VQVAE (recon, regulariser,
++    indices) with indices = None, so the trainer skips the codebook statistics.
++    """
++    def __init__(self, spatial_dims, in_channels, out_channels,
++                 num_channels=(96,96,192), num_res_layers=3, num_res_channels=(96,96,192),
++                 downsample_parameters=((2,4,1,1),(2,4,1,1),(2,4,1,1)),
++                 upsample_parameters=((2,4,1,1,0),(2,4,1,1,0),(2,4,1,1,0)),
++                 embedding_dim=16, kl_weight=1e-6,
++                 dropout=0.0, act=Act.RELU, output_act=None,
++                 use_checkpointing=False):
++        super().__init__()
++        if isinstance(num_res_channels, int):
++            num_res_channels = ensure_tuple_rep(num_res_channels, len(num_channels))
++        self.encoder = Encoder(spatial_dims, in_channels, 2 * embedding_dim,
++                               num_channels, num_res_layers, num_res_channels,
++                               downsample_parameters, dropout, act)
++        self.decoder = Decoder(spatial_dims, embedding_dim, out_channels,
++                               num_channels, num_res_layers, num_res_channels,
++                               upsample_parameters, dropout, act, output_act)
++        self.embedding_dim = embedding_dim
++        self.kl_weight = kl_weight
++        self.use_checkpointing = use_checkpointing
++
++    def encode(self, x):
++        return torch.utils.checkpoint.checkpoint(self.encoder, x, use_reentrant=False) if self.use_checkpointing else self.encoder(x)
++
++    def decode(self, x):
++        return torch.utils.checkpoint.checkpoint(self.decoder, x, use_reentrant=False) if self.use_checkpointing else self.decoder(x)
++
++    def posterior(self, x):
++        mu, logvar = self.encode(x).float().chunk(2, dim=1)
++        return mu, logvar.clamp(-30.0, 20.0)
++
++    def forward(self, x):
++        mu, logvar = self.posterior(x)
++        # training samples from the posterior; eval uses mu, so validation and encoding are deterministic
++        z = mu + torch.exp(0.5 * logvar) * torch.randn_like(mu) if self.training else mu
++        recon = self.decode(z)
++        kl = 0.5 * torch.sum(mu.pow(2) + logvar.exp() - 1.0 - logvar, dim=list(range(1, mu.ndim)))
++        return recon, self.kl_weight * kl.mean(), None
++
++    def encode_stage_2_inputs(self, x: torch.Tensor, quantized: bool = True) -> torch.Tensor:
++        """Return the posterior mean mu. `quantized` is only for interface compatibility with VQVAE."""
++        return self.posterior(x)[0]
++
++    def decode_stage_2_outputs(self, z: torch.Tensor) -> torch.Tensor:
++        return self.decode(z)
+diff --git a/src/scripts/encode_images.py b/src/scripts/encode_images.py
+index 0e91909..08be31b 100644
+--- a/src/scripts/encode_images.py
++++ b/src/scripts/encode_images.py
+@@ -19,7 +19,7 @@ from monai.transforms import (
+ from omegaconf import OmegaConf
+ 
+ sys.path.append(str(Path(__file__).resolve().parents[2]))
+-from src.config_utils import get_stage1_params
++from src.config_utils import get_stage1_params, build_stage1
+ 
+ 
+ def parse_args():
+@@ -40,7 +40,7 @@ def load_model(config_path, ckpt_path, device):
+     from src.models.vqvae import VQVAE
+ 
+     config = OmegaConf.load(config_path)
+-    model = VQVAE(**get_stage1_params(config))
++    model = build_stage1(config)
+ 
+     checkpoint = torch.load(ckpt_path, map_location="cpu", weights_only=True)
+     state_dict = checkpoint.get("model", checkpoint.get("state_dict", checkpoint))
+@@ -50,6 +50,9 @@ def load_model(config_path, ckpt_path, device):
+     skipped = [k for k in state_dict if k not in model_keys]
+     if skipped:
+         print(f"Warning: skipped {len(skipped)} keys not in model: {skipped[:5]}{'...' if len(skipped) > 5 else ''}")
++    missing = sorted(model_keys - set(filtered_state_dict))
++    if missing:
++        print(f"Warning: {len(missing)} model keys missing from checkpoint: {missing[:5]}")
+     model.load_state_dict(filtered_state_dict, strict=False)
+ 
+     model.eval()
+@@ -66,10 +69,8 @@ def build_transforms():
+         [
+             LoadImaged(keys=["image"]),
+             EnsureChannelFirstd(keys=["image"]),
+-            ThresholdIntensityd(keys=["image"], threshold=1000, above=False, cval=1000),
+-            ThresholdIntensityd(keys=["image"], threshold=-1000, above=True, cval=-1000),
+-            ScaleIntensityd(keys=["image"], minv=-1.0, maxv=1.0),
+-            Resized(keys=["image"], spatial_size=(512, 512, 256), mode="trilinear"),
++            # CT-specific preprocessing removed (HU clipping, rescaling, resizing to 512 x 512 x 256): the
++            # volumes are already normalised to [-1, 1] and padded to a fixed canvas offline.
+             ToTensord(keys=["image"]),
+         ]
+     )
+diff --git a/src/scripts/encode_images_cond.py b/src/scripts/encode_images_cond.py
+index 09b3229..8cfbbf8 100644
+--- a/src/scripts/encode_images_cond.py
++++ b/src/scripts/encode_images_cond.py
+@@ -55,16 +55,14 @@ def load_model(config_path, ckpt_path, device):
+     return model
+ 
+ 
+-def build_transforms(condition_keys, roi_size=(512, 512, 256)):
++def build_transforms(condition_keys, roi_size=(224, 224, 224)):
+     all_keys = ["image"] + condition_keys
+     image_only = ["image"]
+ 
+     return Compose([
+         LoadImaged(keys=all_keys),
+         EnsureChannelFirstd(keys=all_keys),
+-        ThresholdIntensityd(keys=image_only, threshold=1000, above=False, cval=1000),
+-        ThresholdIntensityd(keys=image_only, threshold=-1000, above=True, cval=-1000),
+-        ScaleIntensityd(keys=image_only, minv=-1.0, maxv=1.0),
++        # CT-specific preprocessing removed: the volumes are already normalised to [-1, 1] offline.
+         CenterSpatialCropd(keys=all_keys, roi_size=roi_size),
+         SpatialPadd(keys=all_keys, spatial_size=roi_size),
+         ToTensord(keys=all_keys),
+diff --git a/src/scripts/sample_dit.py b/src/scripts/sample_dit.py
+index d286b06..51d58a6 100644
+--- a/src/scripts/sample_dit.py
++++ b/src/scripts/sample_dit.py
+@@ -119,7 +119,8 @@ def _run_diffusion(dit, stage1, scheduler, diff_cfg, indices, out_dir,
+             del latent
+ 
+             vol = np.clip(recon[0, 0].float().cpu().numpy(), -1.0, 1.0)
+-            hu = (((vol + 1.0) * (2000.0 / 2.0)) - 1000.0).astype(np.int16)
++            # keep the normalised [-1, 1] range instead of mapping to HU (see sample_tgca.py).
++            hu = vol.astype(np.float32)
+             out_path = out_dir / f"sample_{i:03d}.nii.gz"
+             nib.save(nib.Nifti1Image(hu, affine), out_path)
+             print(f"    {tag}Saved {out_path}", flush=True)
+diff --git a/src/scripts/sample_tgca.py b/src/scripts/sample_tgca.py
+index f314be6..61d27dd 100644
+--- a/src/scripts/sample_tgca.py
++++ b/src/scripts/sample_tgca.py
+@@ -222,7 +222,9 @@ def main():
+             recon = stage1.decode_stage_2_outputs(x)
+ 
+         vol = np.clip(recon[0, 0].float().cpu().numpy(), -1.0, 1.0)
+-        hu = (((vol + 1.0) * (2000.0 / 2.0)) - 1000.0).astype(np.int16)
++        # keep the normalised [-1, 1] range instead of mapping to [-1000, 1000] HU and
++        # casting to int16; intensities are mapped back with the preprocessing of the data set.
++        hu = vol.astype(np.float32)
+ 
+         stem = Path(row["image"]).stem if "image" in row else f"{idx:03d}"
+         out_path = out_dir / f"{stem}_cond.nii.gz"
+diff --git a/src/scripts/train_dit.py b/src/scripts/train_dit.py
+index 6f74c1c..3df7b3c 100644
+--- a/src/scripts/train_dit.py
++++ b/src/scripts/train_dit.py
+@@ -97,6 +97,8 @@ def main():
+             "num_workers": 4,
+             "roi_size": [512, 512, 256],
+             "use_precomputed_latents": True,
++            "pixel_space": False,
++            "cache_rate": 0.5,
+             "scale_factor": 1.0,
+             "use_ema": True,
+             "ema_decay": 0.9999,
+@@ -124,24 +126,47 @@ def main():
+     # Data
+     # -----------------------
+     use_precomputed_latents = config.training.get("use_precomputed_latents", False)
+-
+-    train_loader, val_loader = get_dit_dataloader(
+-        training_ids=args.training_ids,
+-        validation_ids=args.validation_ids,
+-        batch_size=config.training.batch_size,
+-        num_workers=config.training.num_workers,
+-        rank=rank,
+-        world_size=world_size,
+-        roi_size=tuple(config.training.roi_size),
+-        use_precomputed_latents=use_precomputed_latents,
+-        preload_latents=True,
+-        use_persistent=False,
+-    )
++    # pixel_space: read images but load no stage-1 model (DiTTrainer._encode_inputs returns the input unchanged
++    # when stage1 is None). Unused for the VolDiT baseline.
++    pixel_space = config.training.get("pixel_space", False)
++
++    cond_key = config.training.get("cond_key", None)
++    weight_key = config.training.get("weight_key", None)
++    if cond_key is not None:
++        from src.data.dataloading import get_tgca_dataloader
++        train_loader, val_loader = get_tgca_dataloader(
++            training_ids=args.training_ids,
++            validation_ids=args.validation_ids,
++            condition_keys=[cond_key] + ([weight_key] if weight_key else []),
++            batch_size=config.training.batch_size,
++            num_workers=config.training.num_workers,
++            roi_size=tuple(config.training.roi_size),
++            rank=rank,
++            world_size=world_size,
++            use_precomputed_latents=config.training.use_precomputed_latents,
++            cache_rate=config.training.get("cache_rate", 0.5),
++            # conditional path (source latent under cond_key); preloading is configurable, default as upstream
++            preload_latents=config.training.get("preload_latents", True),
++        )
++    else:
++        train_loader, val_loader = get_dit_dataloader(
++            training_ids=args.training_ids,
++            validation_ids=args.validation_ids,
++            batch_size=config.training.batch_size,
++            num_workers=config.training.num_workers,
++            rank=rank,
++            world_size=world_size,
++            roi_size=tuple(config.training.roi_size),
++            use_precomputed_latents=use_precomputed_latents,
++            # preloading copies all latents into every dataloader worker; configurable, default as upstream
++            preload_latents=config.training.get("preload_latents", True),
++            use_persistent=False,
++        )
+ 
+     # -----------------------
+     # Stage 1 (VQ-GAN encoder)
+     # -----------------------
+-    if not use_precomputed_latents:
++    if not use_precomputed_latents and not pixel_space:
+         if is_main:
+             print(f"Loading VQ-GAN from {args.vqvae_ckpt}")
+         config_vqvae = OmegaConf.load(args.config_vqvae)
+@@ -159,7 +184,8 @@ def main():
+         stage1 = stage1.to(device)
+     else:
+         if is_main:
+-            print("Using precomputed latents — skipping VQ-GAN initialization.")
++            print("Pixel-space mode — skipping VQ-GAN initialization." if pixel_space
++                  else "Using precomputed latents — skipping VQ-GAN initialization.")
+         stage1 = None
+ 
+     # -----------------------
+diff --git a/src/scripts/train_vqgan.py b/src/scripts/train_vqgan.py
+index e45f417..a3c86a2 100644
+--- a/src/scripts/train_vqgan.py
++++ b/src/scripts/train_vqgan.py
+@@ -17,7 +17,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
+ 
+ from src.models.vqvae import VQVAE
+ from src.models.patchgan_discriminator import PatchDiscriminator
+-from src.config_utils import get_stage1_params
++from src.config_utils import get_stage1_params, build_stage1
+ from src.training.vqgan_trainer import VQGANTrainer
+ from src.losses.vqgan_loss import VQGANLoss
+ from src.data.dataloading import get_dataloader
+@@ -128,7 +128,7 @@ def main():
+     # -----------------------
+     # Models
+     # -----------------------
+-    model = VQVAE(**get_stage1_params(config)).to(device)
++    model = build_stage1(config).to(device)
+     discriminator = PatchDiscriminator(**config.discriminator.params).to(device)
+ 
+     if world_size > 1:
+diff --git a/src/training/dit_trainer.py b/src/training/dit_trainer.py
+index cbe5018..4bb62c6 100644
+--- a/src/training/dit_trainer.py
++++ b/src/training/dit_trainer.py
+@@ -30,6 +30,9 @@ class DiTTrainer:
+ 
+         self.model = model
+         self.stage1 = stage1
++        self.cond_key = config.training.get("cond_key", None)
++        # key of an optional loss-weight map (training loss only; unused for the VolDiT baseline)
++        self.weight_key = config.training.get("weight_key", None)
+         self.scheduler = scheduler
+ 
+         self.use_ema = config.training.get("use_ema", True)
+@@ -58,6 +61,18 @@ class DiTTrainer:
+         self.n_epochs = config.training.n_epochs
+         self.eval_freq = config.training.eval_freq
+         self.scale_factor = config.training.get("scale_factor", 1.0)
++        # optional shift before scaling (pixel-space experiments only, where the [-1, 1] images with a -1
++        # background are far from zero mean). Default 0.0 = unchanged behaviour in latent mode (VolDiT baseline).
++        self.data_shift = config.training.get("data_shift", 0.0)
++        # optional residual target d = z_tgt - (a * z_src + b) with fixed per-channel a, b loaded from a file;
++        # unused for the VolDiT baseline (not set -> the full target, as upstream).
++        self.res_a = self.res_b = None
++        ra = config.training.get("residual_affine", None)
++        if ra:
++            r = torch.load(ra, map_location="cpu", weights_only=False)
++            self.res_a = r["a"].view(1, -1, 1, 1, 1).to(device)
++            self.res_b = r["b"].view(1, -1, 1, 1, 1).to(device)
++            self.target_scale = config.training.get("target_scale", None) or 1.0 / r["d_std"]
+ 
+         self.start_epoch = start_epoch
+         self.best_loss = best_loss
+@@ -113,7 +128,7 @@ class DiTTrainer:
+             x = x.to(self.device)
+ 
+             latents = self._encode_inputs(x)
+-            latents = latents * self.scale_factor
++            latents = self._make_target(latents, batch)
+ 
+             noise = torch.randn_like(latents)
+             timesteps = torch.randint(
+@@ -133,14 +148,25 @@ class DiTTrainer:
+                     timesteps=timesteps,
+                 )
+ 
+-                noise_pred = self.model(noisy_latents, t=timesteps, y=None)
++                cond = None
++                if self.cond_key is not None:
++                    cond = batch[self.cond_key]
++                    if hasattr(cond, "as_tensor"):
++                        cond = cond.as_tensor()
++                    cond = (cond.to(self.device).float() - self.data_shift) * self.scale_factor
++                noise_pred = self.model(noisy_latents, t=timesteps, y=None, cond=cond)
+ 
+                 target = self._get_target(latents, noise, timesteps)
+ 
+-                loss = F.smooth_l1_loss(
+-                    noise_pred.float(),
+-                    target.float(),
+-                )
++                if self.weight_key is None:
++                    loss = F.smooth_l1_loss(noise_pred.float(), target.float())
++                else:
++                    wmap = batch[self.weight_key]
++                    if hasattr(wmap, "as_tensor"):
++                        wmap = wmap.as_tensor()
++                    wmap = wmap.to(self.device).float()          # (B,1,D,H,W), broadcast over channels
++                    per = F.smooth_l1_loss(noise_pred.float(), target.float(), reduction="none")
++                    loss = (per * wmap).sum() / (wmap.sum() * per.shape[1] + 1e-8)
+ 
+             self.scaler.scale(loss).backward()
+             self.scaler.unscale_(self.optimizer)
+@@ -184,7 +210,7 @@ class DiTTrainer:
+                 x = x.to(self.device)
+ 
+                 latents = self._encode_inputs(x)
+-                latents = latents * self.scale_factor
++                latents = self._make_target(latents, batch)
+ 
+                 noise = torch.randn_like(latents)
+                 timesteps = torch.randint(
+@@ -202,7 +228,13 @@ class DiTTrainer:
+                         timesteps=timesteps,
+                     )
+ 
+-                    noise_pred = self.model(noisy_latents, t=timesteps, y=None)
++                    cond = None
++                    if self.cond_key is not None:
++                        cond = batch[self.cond_key]
++                        if hasattr(cond, "as_tensor"):
++                            cond = cond.as_tensor()
++                        cond = (cond.to(self.device).float() - self.data_shift) * self.scale_factor
++                    noise_pred = self.model(noisy_latents, t=timesteps, y=None, cond=cond)
+ 
+                     target = self._get_target(latents, noise, timesteps)
+ 
+@@ -233,6 +265,15 @@ class DiTTrainer:
+         if self.ema and state_dict is not None:
+             self.ema.load_state_dict(state_dict)
+ 
++    def _make_target(self, latents, batch):
++        if self.res_a is None:
++            return (latents - self.data_shift) * self.scale_factor
++        w = batch[self.cond_key]
++        if hasattr(w, "as_tensor"):
++            w = w.as_tensor()
++        w = w.to(latents.device).float()
++        return (latents.float() - (self.res_a * w + self.res_b)) * self.target_scale
++
+     def _encode_inputs(self, x):
+         if self.stage1 is None:
+             return x
+diff --git a/src/training/vqgan_trainer.py b/src/training/vqgan_trainer.py
+index fcb3a2b..76dccc5 100644
+--- a/src/training/vqgan_trainer.py
++++ b/src/training/vqgan_trainer.py
+@@ -93,7 +93,9 @@ class VQGANTrainer:
+         epoch_perplexity = 0.0
+         epoch_used_codes = 0.0
+         num_batches = 0
+-        quantizer = self.model.module.quantizer if hasattr(self.model, "module") else self.model.quantizer
++        base = self.model.module if hasattr(self.model, "module") else self.model
++        # a continuous (KL) latent has no codebook: codebook statistics are logged in VQ mode only
++        quantizer = getattr(base, "quantizer", None)
+ 
+         pbar = tqdm(self.train_loader, desc=f"Epoch {epoch}", disable=not self.is_main)
+ 
+@@ -107,11 +109,12 @@ class VQGANTrainer:
+             self.optimizer_g.zero_grad(set_to_none=True)
+             with amp.autocast(device_type="cuda"):
+                 recon, q_loss, indices = self.model(images)
+-                perplexity = quantizer.perplexity.item()
+-                used_codes = indices.unique().numel()
+-                epoch_perplexity += perplexity
+-                epoch_used_codes += used_codes
+-                num_batches += 1
++                if quantizer is not None:
++                    perplexity = quantizer.perplexity.item()
++                    used_codes = indices.unique().numel()
++                    epoch_perplexity += perplexity
++                    epoch_used_codes += used_codes
++                    num_batches += 1
+ 
+                 g_loss, g_logs = self.loss_fn.generator_loss(
+                     discriminator=self.discriminator,
+@@ -152,10 +155,10 @@ class VQGANTrainer:
+                     self.writer_train.add_scalar(k, v, global_step)
+                 pbar.set_postfix({"g_loss": f"{g_loss.item():.4f}"})
+ 
+-        avg_perplexity = epoch_perplexity / num_batches
+-        avg_used_codes = epoch_used_codes / num_batches
+-        usage_ratio = avg_used_codes / quantizer.quantizer.num_embeddings
+-        if self.is_main:
++        if self.is_main and quantizer is not None:
++            avg_perplexity = epoch_perplexity / num_batches
++            avg_used_codes = epoch_used_codes / num_batches
++            usage_ratio = avg_used_codes / quantizer.quantizer.num_embeddings
+             self.writer_train.add_scalar("codebook/perplexity", avg_perplexity, epoch)
+             self.writer_train.add_scalar("codebook/used_codes", avg_used_codes, epoch)
+             self.writer_train.add_scalar("codebook/usage_ratio", usage_ratio, epoch)
+@@ -172,7 +175,9 @@ class VQGANTrainer:
+         epoch_perplexity = 0.0
+         epoch_used_codes = 0.0
+         num_batches = 0
+-        quantizer = self.model.module.quantizer if hasattr(self.model, "module") else self.model.quantizer
++        base = self.model.module if hasattr(self.model, "module") else self.model
++        # a continuous (KL) latent has no codebook: codebook statistics are logged in VQ mode only
++        quantizer = getattr(base, "quantizer", None)
+ 
+         total = defaultdict(float)
+         sample_images, sample_recons = None, None
+@@ -185,11 +190,12 @@ class VQGANTrainer:
+             with amp.autocast(device_type="cuda"):
+                 recon, q_loss, indices = self.model(images)
+ 
+-            perplexity = quantizer.perplexity.item()
+-            used_codes = indices.unique().numel()
+-            epoch_perplexity += perplexity
+-            epoch_used_codes += used_codes
+-            num_batches += 1
++            if quantizer is not None:
++                perplexity = quantizer.perplexity.item()
++                used_codes = indices.unique().numel()
++                epoch_perplexity += perplexity
++                epoch_used_codes += used_codes
++                num_batches += 1
+ 
+             l1 = F.l1_loss(recon, images)
+             total["l1_loss"] += l1.item() * images.size(0)
+@@ -213,14 +219,15 @@ class VQGANTrainer:
+                 total[k] /= len(self.val_loader.dataset)
+                 self.writer_val.add_scalar(k, total[k], epoch)
+ 
+-        avg_perplexity = epoch_perplexity / num_batches
+-        avg_used_codes = epoch_used_codes / num_batches
+-        usage_ratio = avg_used_codes / quantizer.quantizer.num_embeddings
+-
+-        if self.is_main:
++        if self.is_main and quantizer is not None:
++            avg_perplexity = epoch_perplexity / num_batches
++            avg_used_codes = epoch_used_codes / num_batches
++            usage_ratio = avg_used_codes / quantizer.quantizer.num_embeddings
+             self.writer_val.add_scalar("codebook/perplexity", avg_perplexity, epoch)
+             self.writer_val.add_scalar("codebook/used_codes", avg_used_codes, epoch)
+             self.writer_val.add_scalar("codebook/usage_ratio", usage_ratio, epoch)
++
++        if self.is_main:
+             if sample_images is not None and sample_recons is not None:
+                 self._log_reconstructions(sample_images, sample_recons, epoch)
+ 

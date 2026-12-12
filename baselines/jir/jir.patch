@@ -1,0 +1,113 @@
+diff --git a/data/dataset/npycache.py b/data/dataset/npycache.py
+new file mode 100644
+index 0000000..8279ae2
+--- /dev/null
++++ b/data/dataset/npycache.py
+@@ -0,0 +1,33 @@
++"""Paired npy-cache dataset for the W4 baseline tasks (sr23brain, sr23pelvis, sr25, wmh). Not part of upstream JiR.
++Layout: <DATA_ROOT>/<split>/{input,target}/<case>.npy, float32, axis order (z, y, x), values already in [0, 1]
++(written by jir_cache.py in the W4 repository).
++The upstream loaders re-scale every volume to [0, 1] by its own min/max (ScaleIntensityd). That is skipped here so
++that the target keeps a fixed intensity scale (CT in HU, FLAIR in P95 units) and predictions map back linearly.
++Training augmentation is the upstream one: RandFlipd(spatial_axis=2, prob=0.5)."""
++import os
++import numpy as np, torch
++from monai.transforms import Compose, EnsureTyped, RandFlipd
++from torch.utils.data import Dataset
++
++KEYS = ["input", "target"]
++
++
++def pipeline(train):
++    t = [RandFlipd(keys=KEYS, spatial_axis=2, prob=0.5)] if train else []
++    return Compose(t + [EnsureTyped(keys=KEYS, data_type="tensor", dtype=[torch.float32, torch.float32])])
++
++
++class NpyCacheDataset(Dataset):
++    def __init__(self, data_root, split_path="train"):
++        self.root = os.path.join(data_root, split_path)
++        self.transform = pipeline(split_path == "train")
++        self.cases = sorted(f[:-4] for f in os.listdir(os.path.join(self.root, "target")) if f.endswith(".npy"))
++
++    def __len__(self):
++        return len(self.cases)
++
++    def __getitem__(self, idx):
++        c = self.cases[idx]
++        d = {k: np.load(os.path.join(self.root, k, c + ".npy"))[None] for k in KEYS}
++        d.update({"cls_code": 0, "class": "target", "id": c})
++        return self.transform(d)
+diff --git a/main.py b/main.py
+index 6d7de5c..7118ac4 100644
+--- a/main.py
++++ b/main.py
+@@ -12,6 +12,7 @@ from wandb.integration.lightning.fabric import WandbLogger
+ import configs
+ from data.dataset.brats import BratsDataset
+ from data.dataset.mri2pet import Mri2PetDataset
++from data.dataset.npycache import NpyCacheDataset
+ from data.transforms import build_train_pipeline, build_val_pipeline
+ from models.diffusion_model import DiffusionModel
+ from models.encoder_decoder import EncoderDecoder
+@@ -131,6 +132,9 @@ def build_datasets(config, data_root, train_pipeline, val_pipeline):
+             split_path="test",
+             transform=val_pipeline,
+         )
++    elif dataset in ("sr23brain", "wmh", "sr23pelvis", "sr25"):
++        train_dataset = NpyCacheDataset(data_root, "train")
++        val_dataset = NpyCacheDataset(data_root, "val")
+     else:
+         raise ValueError(f"Unsupported dataset: {dataset}")
+ 
+diff --git a/models/nets/cond_unet.py b/models/nets/cond_unet.py
+index 38f1cda..a449010 100644
+--- a/models/nets/cond_unet.py
++++ b/models/nets/cond_unet.py
+@@ -1,6 +1,7 @@
+ from typing import Sequence, Tuple, Union, List, Optional
+ import torch
+ import torch.nn as nn
++import torch.utils.checkpoint
+ from models.register import MODELS
+ import math
+ 
+@@ -223,8 +224,10 @@ class CondUNet(nn.Module):
+         norm_op: Optional[type[nn.Module]] = None,
+         norm_kwargs: Optional[dict] = None,
+         act: Optional[nn.Module] = None,
++        use_checkpoint: bool = False,
+     ):
+         super().__init__()
++        self.use_checkpoint = use_checkpoint
+         assert spatial_dims in (2, 3)
+         self.spatial_dims = spatial_dims
+         self.use_img_cond = use_img_cond
+@@ -322,6 +325,11 @@ class CondUNet(nn.Module):
+         # head
+         self.head = Conv(features_per_stage[0], num_classes, kernel_size=1, stride=1, padding=0, bias=True)
+ 
++    def _run(self, blk, h, cond):
++        if self.use_checkpoint and self.training and torch.is_grad_enabled():
++            return torch.utils.checkpoint.checkpoint(blk, h, cond, use_reentrant=False)
++        return blk(h, cond)
++
+     def _get_cond(self, t, y) -> torch.Tensor:
+         cond = 0
+         if self.use_t_emb:
+@@ -349,7 +357,7 @@ class CondUNet(nn.Module):
+         h = x
+         for stage_blocks in self.enc:
+             for blk in stage_blocks:
+-                h = blk(h, cond)
++                h = self._run(blk, h, cond)
+             skips.append(h)
+ 
+         # decoder (reverse, skip last because it's bottleneck)
+@@ -360,6 +368,6 @@ class CondUNet(nn.Module):
+             h = self.upconvs[up_i](h)
+             h = torch.cat([h, skip], dim=1)
+             for blk in dec_blocks:
+-                h = blk(h, cond)
++                h = self._run(blk, h, cond)
+ 
+         return self.head(h)

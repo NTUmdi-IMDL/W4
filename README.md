@@ -145,8 +145,8 @@ Training and inference need a CUDA GPU.
 
 <table>
   <tr><th width="120" align="left"><code>--task</code></th><th width="200" align="center">Translation</th><th width="316" align="center">Data</th><th width="200" align="center">L2 → W4 steps</th></tr>
-  <tr><td align="left"><code>ct</code></td><td align="center">MRI → CT</td><td align="center"><a href="https://doi.org/10.5281/zenodo.7260705">SynthRAD2023</a> Task 1, brain</td><td align="center">20k → 60k</td></tr>
-  <tr><td align="left"><code>flair</code></td><td align="center">T1W → FLAIR</td><td align="center"><a href="https://doi.org/10.34894/AECRSD">MICCAI WMH 2017</a></td><td align="center">5k → 15k</td></tr>
+  <tr><td align="left"><code>ct</code></td><td align="center">MRI → CT</td><td align="center">SynthRAD2023 Task 1, brain</td><td align="center">20k → 60k</td></tr>
+  <tr><td align="left"><code>flair</code></td><td align="center">T1W → FLAIR</td><td align="center">MICCAI WMH 2017</td><td align="center">5k → 15k</td></tr>
   <tr><td align="left"><code>t1ce</code></td><td align="center">T1W → T1CE</td><td align="center">NTUH (in-house, not public)</td><td align="center">40k → 120k</td></tr>
 </table>
 
@@ -195,6 +195,9 @@ the public-data numbers in the Results tables. Checkpoints trained on the in-hou
 python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain_W4.pt --name w4
 ```
 
+<details>
+<summary>Notes on the baseline checkpoints and on the data sets without preprocessing scripts</summary>
+
 - The baselines were adapted to our tasks as described in Appendix B of the paper, so the Med-DDPM and VolDiT
   checkpoints need the adapted code; the original repositories (see [Baselines](#baselines)) cannot sample them
   unchanged. Med-DDPM: sampling starts at t* = 225 from an isotonic source-to-target intensity mapping fitted on the
@@ -205,6 +208,8 @@ python w4.py predict --task ct --root /path/to/data_ct --ckpt /path/to/sr23brain
 - The preprocessing scripts and configs in this repository cover SynthRAD2023 brain and WMH. The SynthRAD2023 pelvis
   and SynthRAD2025 checkpoints use the same network and training code with the preprocessing described in Appendix B
   of the paper; scripts for these two data sets are not included yet.
+
+</details>
 
 <details>
 <summary>MD5 checksums</summary>
